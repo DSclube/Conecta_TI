@@ -126,7 +126,25 @@ $('bShare').onclick = async () => {
   try { await navigator.clipboard.writeText(url); toast('Link copiado!') } catch { prompt('Copie o link:', url) }
 }
 
-$('bPdf').onclick = () => window.print()
+// PDF: imagens com loading="lazy" que ainda não entraram na tela saem em branco na impressão.
+// Antes de imprimir, forçamos o carregamento de todas e esperamos imagens e fontes ficarem prontas.
+const forceEagerImages = () => [...document.querySelectorAll('#out img')].forEach((img) => { img.loading = 'eager' })
+async function preparePrint() {
+  forceEagerImages()
+  const imgs = [...document.querySelectorAll('#out img')].filter((img) => !img.complete)
+  const loaded = Promise.all(imgs.map((img) => new Promise((done) => { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }) })))
+  const timeout = new Promise((done) => setTimeout(done, 8000)) // nunca trava se alguma imagem falhar
+  await Promise.race([Promise.all([loaded, document.fonts?.ready]), timeout])
+}
+window.addEventListener('beforeprint', forceEagerImages) // cobre também Ctrl+P / menu do navegador
+$('bPdf').onclick = async () => {
+  const button = $('bPdf')
+  button.disabled = true
+  const label = button.textContent
+  button.textContent = 'Preparando PDF…'
+  try { await preparePrint() } finally { button.disabled = false; button.textContent = label }
+  window.print()
+}
 
 // Rolagem suave para as seções (o hash da edição não é alterado)
 $('anchors').addEventListener('click', (ev) => {

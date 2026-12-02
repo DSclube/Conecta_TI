@@ -302,12 +302,6 @@ body{padding-bottom:5.8rem}
 }
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}.run{animation:none}.ticker{overflow-x:auto}}
-@media print{
-  body{background:#fff}.nav,.ticker,.toast,dialog,.admin-top,.rod{display:none!important}
-  .top3{grid-template-columns:1fr!important}.main{order:-1}
-  article,.sec,.evt,.chip{break-inside:avoid}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
 
 /* Painel editorial para criar e revisar edições */
 dialog:has(.admin-panel){width:min(1060px,96vw);max-width:none;max-height:min(94dvh,1100px);padding:0;overflow:hidden;background:#f7f8fc;color:var(--navy2);box-shadow:0 24px 80px #0b193b44}
@@ -573,9 +567,110 @@ body{padding-bottom:calc(var(--rod-h,44px) + 1rem)}
 .article-subtitle{margin:1.6rem 0 .6rem;color:var(--navy2);font-size:1.45rem;line-height:1.25}
 .article-quote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:4px solid var(--teal);background:#f2f6f7;color:#344b55;font-size:1.05rem;font-style:italic}
 @media(prefers-reduced-motion:reduce){.tc-btn{transition:none!important}}
-@media print{
-  .tc-ctrl{display:none}
-  .tc-track{flex-wrap:wrap;overflow:visible}
-  .tc-item{flex:0 0 calc(50% - .5rem)}
-}
 
+/* ==========================================================================
+   Impressão / "Gerar PDF"
+   Layout próprio para papel A4 (retrato). Fica no fim do arquivo para vencer
+   as regras de tela e as media queries de tablet/celular, que também valem
+   na impressão porque a largura da página (~186 mm) cai na faixa "tablet".
+   ========================================================================== */
+@page{size:A4 portrait;margin:12mm 12mm 14mm}
+
+@media print{
+  /* Base: fundo branco, cores preservadas, escala de texto fixa para o papel */
+  html{font-size:14px!important;scroll-behavior:auto}
+  html,body{background:#fff!important;margin:0;padding:0!important;width:auto;height:auto}
+  body{line-height:1.5;color:var(--txt)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
+  *,*::before,*::after{scroll-snap-type:none}
+  .wrap{max-width:none;padding-inline:0}
+
+  /* Elementos de interface que não fazem sentido no papel
+     (inclui o skip-link e o banner de cookies, que são position:fixed e se repetiriam em toda página) */
+  .nav,.ticker,.toast,dialog,.admin-top,.skip-link,.cookie-banner,.legal-links,
+  .tc-ctrl,.article-stats,.year-message-form,.article-mast a{display:none!important}
+
+  /* Cabeçalho do jornal, compacto e em uma única faixa */
+  #masthead{display:grid;grid-template-columns:105px minmax(0,1fr) 150px;gap:.9rem;align-items:stretch;padding:0 0 .7rem;margin-bottom:.8rem;border-bottom:3px solid var(--navy);break-after:avoid}
+  #masthead:has(.article-mast){display:block;border-bottom:0;margin-bottom:0}
+  .selo{padding:.55rem .5rem;gap:.22rem}
+  .selo::before{display:none}
+  .l{font-size:.62rem;padding:.08rem .35rem}
+  .l.b{margin-left:.5rem}.l.d,.l.e{margin-left:1rem}
+  .l.c{font-size:.7rem}
+  .dots u{width:.5rem;height:.5rem}
+  .tit h1{font-size:1.9rem;letter-spacing:.1em;overflow-wrap:normal}
+  .tit h1 i{font-size:.5em;letter-spacing:.06em}
+  .sub{flex-wrap:nowrap;gap:.3rem;margin-top:.5rem}
+  .sub u{width:.55rem;height:.55rem}
+  .sub span{font-size:.58rem;white-space:nowrap}
+  .num{text-align:right;align-items:flex-end}
+  .num strong{font-size:2rem}
+
+  /* Bloco de destaque: matéria principal em largura total, colunas de apoio abaixo */
+  main{padding:0}
+  .top3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1rem}
+  .top3>.main{grid-column:1/-1;order:-1}
+  .top3>.col:first-child:nth-last-child(2),.top3>.col:nth-child(2):last-child{grid-column:1/-1}
+  .top3>aside.col .evt{height:auto}
+  .main{padding:.9rem 1rem 1rem;border-color:var(--linha)}
+  .main h2{font-size:1.9rem;line-height:1.15}
+  .main .big{aspect-ratio:16/8;max-height:88mm}
+  .main .ph.big{aspect-ratio:16/8}
+
+  /* Texto da matéria principal em duas colunas, com título e imagem cruzando as duas */
+  .main{column-count:2;column-gap:1.4rem}
+  .main .rot{display:block;width:fit-content;column-span:all;margin-bottom:.2rem}
+  .main>figure,.main>img,.main>.ph,.main>h2,.main>.lead{column-span:all}
+  .main>.lead{margin-bottom:.9rem}
+
+  .mini img,.card img,.mini .ph,.card .ph{aspect-ratio:16/9;max-height:46mm}
+  .evt ul{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
+
+  /* Seções: deixam de ser "peças inteiras" (isso gerava páginas quase vazias);
+     só os blocos pequenos não são cortados no meio */
+  .sec{margin-top:1.15rem;break-inside:auto}
+  .sh{break-after:avoid;font-size:1.3rem}
+  h2,h3,.tc-head{break-after:avoid}
+  .mini,.card,.evt,.extra,.dt,.datas,.special-news,.year-message,figure,img{break-inside:avoid}
+  p{orphans:3;widows:3}
+
+  /* Grades em 2 colunas, previsíveis em A4 */
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1rem}
+  .tc-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:0;padding:0;overflow:visible;touch-action:auto}
+  .tc-item{flex:none;width:auto}
+  .tc-head{display:block}
+  .cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .datas{padding:1rem 1.1rem}
+  .dt{padding:.6rem .8rem}
+
+  /* Seções com imagem e texto lado a lado */
+  .extra.comimg{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem;padding:1rem}
+  .extra .photo-with-caption{height:auto;max-height:none}
+  .extra .photo-with-caption img,.extra>img{height:auto;max-height:75mm;object-fit:cover}
+
+  /* Especial de fim de ano: sem formulário e com a imagem no fluxo normal
+     (na tela ela é position:absolute, o que quebrava a página) */
+  .special-news{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:end}
+  .special-news.no-image{grid-template-columns:minmax(0,1fr)}
+  .special-news-media{align-self:end;min-height:0}
+  .special-news-media .photo-with-caption{position:static;inset:auto;height:auto;margin:0}
+  .special-news-media img,.special-news-media .ph{height:auto;max-height:90mm;object-fit:contain}
+  .special-news-media .photo-with-caption figcaption{position:static}
+  .special-news-content{padding:1rem 1.2rem}
+  .special-news-content h3{font-size:1.5rem}
+
+  /* Rodapé: no PDF vira um fecho estático no fim da última página
+     (na tela é fixo; o crédito e o contato continuam úteis no arquivo) */
+  .rod{position:static!important;display:block;margin-top:1rem;padding:.4rem .8rem;min-height:0;background:var(--navy2);color:#fff;border-top:3px solid var(--lime);text-align:center;break-inside:avoid}
+  .rod-credit,.rod-contact{display:inline;font-size:.66rem;line-height:1.5}
+  .rod-credit::after{content:"  ·  "}
+  .rod-contact a{color:#fff}
+
+  /* Matéria completa / página de data (o PDF também sai com Ctrl+P nessas telas) */
+  .article-page{max-width:none;margin:0;padding:0;border:0;background:none}
+  .article-page h1{font-size:2.1rem}
+  .article-page p{max-width:none;font-size:.95rem;line-height:1.65}
+  .article-image{max-height:95mm}
+  .article-mast{padding:0 0 .6rem}
+}
