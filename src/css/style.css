@@ -649,17 +649,6 @@ body{padding-bottom:calc(var(--rod-h,44px) + 1rem)}
   .extra .photo-with-caption{height:auto;max-height:none}
   .extra .photo-with-caption img,.extra>img{height:auto;max-height:75mm;object-fit:cover}
 
-  /* Especial de fim de ano: sem formulário e com a imagem no fluxo normal
-     (na tela ela é position:absolute, o que quebrava a página) */
-  .special-news{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:end}
-  .special-news.no-image{grid-template-columns:minmax(0,1fr)}
-  .special-news-media{align-self:end;min-height:0}
-  .special-news-media .photo-with-caption{position:static;inset:auto;height:auto;margin:0}
-  .special-news-media img,.special-news-media .ph{height:auto;max-height:90mm;object-fit:contain}
-  .special-news-media .photo-with-caption figcaption{position:static}
-  .special-news-content{padding:1rem 1.2rem}
-  .special-news-content h3{font-size:1.5rem}
-
   /* Rodapé: no PDF vira um fecho estático no fim da última página
      (na tela é fixo; o crédito e o contato continuam úteis no arquivo) */
   .rod{position:static!important;display:block;margin-top:1rem;padding:.4rem .8rem;min-height:0;background:var(--navy2);color:#fff;border-top:3px solid var(--lime);text-align:center;break-inside:avoid}
@@ -724,7 +713,7 @@ body.tema-natal .tit h1 .gorro{display:block}
   .nc-se{width:70px}
   .nc-sd{width:58px}
   body.tema-natal .admin-top{left:50%;right:auto;transform:translateX(-50%)}
-  .flake:nth-child(n+14){display:none}
+  .flake:nth-child(n+9){display:none}
 }
 @media(prefers-reduced-motion:reduce){.flake{animation:none!important}}
 body.high-contrast .natal-neve,body.high-contrast .natal-cantos{display:none}
@@ -891,7 +880,7 @@ body.tema-natal .esp-sub{padding-right:clamp(90px,11vw,150px)}
 @media(max-width:560px){
   body.tema-natal .esp-arvore{width:76px}
   body.tema-natal .esp-sub{padding-right:64px}
-  .esp-floco:nth-child(1),.esp-floco:nth-child(n+5){display:none}
+  .esp-floco:nth-child(1),.esp-floco:nth-child(n+4){display:none}
 }
 @media(prefers-reduced-motion:reduce){.esp-floco{animation:none}.esp-msg{transition:none}.esp-msg:hover{transform:none}}
 body.high-contrast .esp>.esp-deco,body.high-contrast .esp-arvore{display:none!important}
@@ -900,4 +889,56 @@ body.high-contrast .esp>.esp-deco,body.high-contrast .esp-arvore{display:none!im
   .esp{box-shadow:none;break-inside:auto}
   .esp-lista{max-height:none;overflow:visible}
   .esp-msg{break-inside:avoid}
+}
+
+/* ==========================================================================
+   PDF: ajustes das seções novas (fica no fim do arquivo para vencer as regras
+   de tela e as media queries de tablet, que também valem no papel A4)
+   ========================================================================== */
+@media print{
+  /* Tema de Natal no papel: sem recuo lateral (era ele que quebrava o título em duas linhas) */
+  body.tema-natal #masthead{padding-inline:0}
+  .tit h1{white-space:nowrap}
+  .tit h1 .gorro{width:1.25em;left:-.05em;bottom:.72em}
+
+  /* Os Melhores do Ano: versão compacta; só se divide entre linhas de cartões, nunca no meio de um cartão */
+  .sec.melhores{break-inside:auto}
+  .melhores-box{display:block;padding:.8rem .9rem 1rem;border-radius:10px;break-inside:auto;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .melhores-intro{flex-direction:row;justify-content:center;text-align:left;gap:.8rem;margin:0 0 .7rem;padding:0 0 .6rem;border:0;border-bottom:1px solid #dcae4e66;break-after:avoid}
+  .melhores-trofeu{width:62px;filter:none}
+  .melhores-intro h2{font-size:1.45rem;margin:0 0 .15rem}
+  .melhores-intro p{font-size:.78rem}
+  .melhores-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem}
+  .melhor-card{grid-column:span 2;max-width:none;padding:.6rem .5rem .7rem;break-inside:avoid;flex-basis:auto}
+  .melhor-card:nth-child(n+4){grid-column:span 3}
+  .medalha{width:34px;height:34px;box-shadow:0 0 0 2px #e9c46a77}
+  .medalha svg{width:18px;height:18px}
+  .melhor-card h3{min-height:0;margin:.25rem 0 0;font-size:.85rem}
+  .melhor-card .fio{margin:.1rem 0}
+  .melhor-desc{min-height:0;font-size:.66rem}
+  .melhor-tag{font-size:.54rem;padding:.1rem .5rem}
+  .melhor-lista{margin-top:.4rem}
+  .melhor-lista li{padding:.28rem 0}
+  .melhor-lista small{font-size:.62rem}
+  .melhor-lista strong{font-size:.72rem}
+
+  /* Especial de fim de ano: imagem no fluxo normal (menor) e mensagens em lista corrida, sem rolagem */
+  .esp{padding:.8rem 1rem 1rem;border-radius:10px;break-inside:auto;overflow:visible;background:#fffdf8}
+  .esp-titulo{font-size:1.5rem;margin-bottom:.9rem;break-after:avoid}
+  .esp-grade{display:block}
+  .esp-midia{min-height:0;max-height:none;height:auto;margin-bottom:.8rem;border-radius:10px}
+  .esp-midia .photo-with-caption{position:static;height:auto}
+  .esp-midia img{width:100%;height:auto;max-height:62mm;object-fit:cover}
+  .esp-midia .ph{height:30mm;min-height:0}
+  .esp-selo,.esp-sub{break-after:avoid}
+  .esp-sub{margin:.4rem 0 .7rem;font-size:1.35rem}
+  .esp-lista{max-height:none;overflow:visible;padding:0;gap:.5rem}
+  .esp-lista[data-restantes]:not([data-restantes="0"])::after{content:"Há mais mensagens na versão online do jornal.";display:block;text-align:center;font-size:.72rem;font-style:italic;color:#5b6784}
+  .esp-msg{grid-template-columns:34px 120px minmax(0,1fr);gap:.6rem;padding:.5rem .7rem;border-radius:10px;break-inside:avoid}
+  .esp-avatar{width:34px;height:34px;box-shadow:0 0 0 2px #dcae4e55}
+  .esp-avatar svg{width:19px;height:19px}
+  .esp-quem{padding-right:.6rem;border-right:1px solid #d9d2bd}
+  .esp-quem strong{font-size:.76rem}
+  .esp-quem small{font-size:.66rem}
+  .esp-msg p{grid-column:auto;padding:0;border:0;font-size:.78rem;line-height:1.4}
 }

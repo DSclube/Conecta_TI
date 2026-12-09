@@ -20,7 +20,7 @@ function mensagem(item, i) {
 // Espaços reservados enquanto não há mensagens aprovadas
 const vaga = '<li class="esp-msg vaga" aria-hidden="true"><span class="esp-avatar anonimo">' + PESSOA + '</span><div class="esp-quem"><i></i><i></i></div><div class="esp-linhas"><i></i><i></i></div></li>'
 
-const FLOCOS = [['3%', '56%', 34, 0], ['38%', '1.5%', 26, 3], ['44%', '30%', 30, 5], ['86%', '3%', 40, 2], ['92%', '46%', 28, 4], ['90%', '93%', 36, 1], ['12%', '60%', 28, 6]]
+const FLOCOS = [['3%', '56%', 34, 0], ['44%', '30%', 30, 5], ['86%', '3%', 40, 2], ['90%', '93%', 36, 1]]
 const decoracao = `<div class="esp-deco" aria-hidden="true">${FLOCOS.map(([t, l, s, d]) => `<img class="esp-floco" src="/natal/floco.webp" alt="" width="${s}" style="--t:${t};--l:${l};--s:${s}px;--d:${d}s">`).join('')}</div>`
 
 export function secaoEspecial(especial, mensagens) {
@@ -58,3 +58,13 @@ export function initEspecial(root = document) {
     if (restantes().length && lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 48) mais()
   }, { passive: true })
 }
+
+// PDF: a lista não rola no papel, então revelamos as mensagens (até um limite) antes de imprimir
+const LIMITE_PDF = 40
+window.addEventListener('beforeprint', () => {
+  const lista = document.querySelector('.esp-lista')
+  if (!lista) return
+  const itens = [...lista.querySelectorAll('.esp-msg')]
+  itens.slice(0, LIMITE_PDF).forEach((li) => { li.hidden = false })
+  lista.dataset.restantes = String(lista.querySelectorAll('.esp-msg[hidden]').length)
+})
