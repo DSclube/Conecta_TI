@@ -234,7 +234,7 @@ time{background:var(--teal);color:white;border-radius:2px}
   .navin{display:block;padding-block:.45rem}
   .anchors{gap:1rem;padding:.2rem 0 .55rem;font-size:.72rem;scrollbar-width:thin}
   .anchors a{padding:.45rem .1rem;min-height:44px}
-  .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px;gap:.5rem}
   .acts select{grid-column:1/-1;width:100%;max-width:none;min-height:44px}
   .acts .btn{min-height:44px;padding:.55rem .45rem;font-size:.75rem;white-space:normal}
   main{padding-block:1rem 1.8rem}
@@ -273,9 +273,6 @@ time{background:var(--teal);color:white;border-radius:2px}
 }
 
 #masthead{position:relative}
-.admin-top{position:absolute;z-index:5;top:.45rem;right:clamp(1rem,2.5vw,2.5rem);border:1px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;padding:.38rem .85rem;font:600 .76rem 'DM Sans',Arial,sans-serif;cursor:pointer}
-.admin-top:hover{background:var(--teal);border-color:var(--teal)}
-@media(max-width:640px){.admin-top{top:.65rem;right:1rem;min-height:40px;padding:.45rem .9rem}}
 
 /* Rodapé de contato fixo, com espaço reservado para não cobrir o conteúdo */
 body{padding-bottom:5.8rem}
@@ -534,7 +531,6 @@ body.high-contrast .ph{background:#e5e5e5;color:#333}
 }
 
 /* Botão Login (link para o painel, que abre em nova aba) */
-.admin-top{display:inline-block;text-decoration:none;line-height:1.2}
 
 /* Rodapé compacto: tudo em uma faixa baixa; a altura real é medida em main.js (--rod-h) */
 body{padding-bottom:calc(var(--rod-h,44px) + 1rem)}
@@ -587,7 +583,7 @@ body{padding-bottom:calc(var(--rod-h,44px) + 1rem)}
 
   /* Elementos de interface que não fazem sentido no papel
      (inclui o skip-link e o banner de cookies, que são position:fixed e se repetiriam em toda página) */
-  .nav,.ticker,.toast,dialog,.admin-top,.skip-link,.cookie-banner,.legal-links,
+  .nav,.ticker,.toast,dialog,.admin-user,.skip-link,.cookie-banner,.legal-links,
   .tc-ctrl,.article-stats,.year-message-form,.article-mast a{display:none!important}
 
   /* Cabeçalho do jornal, compacto e em uma única faixa */
@@ -694,7 +690,6 @@ body.tema-natal .natal-neve,body.tema-natal .natal-cantos{display:block}
 /* Cabeçalho abre espaço para os galhos e o botão Login sai da frente deles */
 @media(min-width:641px){
   body.tema-natal #masthead{padding-inline:var(--mpad)}
-  body.tema-natal .admin-top{right:var(--mpad)}
 }
 
 /* Gorro de Papai Noel sobre o "TI" do título */
@@ -707,7 +702,6 @@ body.tema-natal .tit h1 .gorro{display:block}
 @media(max-width:640px){
   .nc-se{width:70px}
   .nc-sd{width:58px}
-  body.tema-natal .admin-top{left:50%;right:auto;transform:translateX(-50%)}
   .flake:nth-child(n+9){display:none}
 }
 @media(prefers-reduced-motion:reduce){.flake{animation:none!important}}
@@ -936,3 +930,10 @@ body.high-contrast .esp>.esp-deco,body.high-contrast .esp-arvore{display:none!im
   .esp-quem small{font-size:.66rem}
   .esp-msg p{grid-column:auto;padding:0;border:0;font-size:.78rem;line-height:1.4}
 }
+
+/* Login do administrador: ícone de usuário ao lado de "Gerar PDF" */
+.admin-user{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;color:var(--azul);text-decoration:none;line-height:0;transition:transform .15s,color .15s,box-shadow .15s}
+.admin-user svg{width:100%;height:100%;display:block}
+.admin-user:hover{color:var(--navy2);transform:translateY(-1px);box-shadow:0 3px 8px #1f2b4533}
+.admin-user:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media(max-width:640px){.admin-user{width:44px;height:44px}}
