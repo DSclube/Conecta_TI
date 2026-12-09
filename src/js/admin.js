@@ -35,6 +35,7 @@ const ORDEM_SECOES = [['melhores_do_ano', 'Os Melhores do Ano'], ['noticias', 'O
 
 let edicaoAtual = null
 let listaEdicoes = []
+let temOculta = true  // vira false se o banco ainda não tem a coluna "oculta" (SQL não rodado)
 let alterado = false
 let observador = null
 let msgTimer
@@ -332,7 +333,7 @@ function painel(root) {
       <section class="admin-section" id="sec-meta">${heading('meta', 'Dados da edição', 'Qual edição você está editando e quando ela é publicada.')}
         <div class="adm-toolbar"><label><span class="lbl">Edição</span><select id="edition-picker"><option value="">Carregando edições…</option></select></label><button type="button" class="btn cinza" id="nova">＋ Nova edição</button></div>
         <div class="admin-status" id="edit-status">Nova edição</div>
-        <div class="adm-meta"><label><span class="lbl">Número da edição</span><input id="pn" type="number" min="1"></label><label><span class="lbl">Ano</span><input id="pa" type="number" min="1" value="1"></label><label><span class="lbl">Data de publicação</span><input id="pd" type="date"></label></div>
+        <div class="adm-meta"><label><span class="lbl">Número da edição</span><input id="pn" type="number" min="1"></label><label><span class="lbl">Ano</span><input id="pa" type="number" min="1" value="1"></label><label><span class="lbl">Data de publicação</span><input id="pd" type="date"></label><label><span class="lbl">Visibilidade</span><select id="po"><option value="nao">Visível ao público</option><option value="sim">🔒 Oculta (só administradores veem)</option></select></label></div>
       </section>
       <section class="admin-section tema-editor" id="sec-tema">${heading('tema', 'Tema de Natal', 'Liga a decoração natalina (gorro no título, galhos nos cantos, flocos de neve e árvore no destaque) só nesta edição. Desativada, o jornal aparece normal.')}<div id="ftema" class="admin-item plain"><div class="fields">${TEMA.map(campo).join('')}</div></div></section>
       <section class="admin-section principal-editor" id="sec-principal">${heading('principal', 'Matéria principal', 'O destaque da capa do jornal.')}<div id="fp" class="admin-item plain"><div class="fields">${PRINCIPAL.map(campo).join('')}</div></div></section>
@@ -343,7 +344,7 @@ function painel(root) {
       <section class="admin-section year-messages-admin" id="sec-mensagens">${heading('mensagens', 'Mensagens do especial de fim de ano', 'As mensagens são anônimas e só aparecem no jornal depois da aprovação.')}<div id="year-messages-admin-list" class="year-messages-admin-list"><p class="admin-empty">Carregando mensagens…</p></div></section>
     </div>
   </div>
-  <div class="adm-savebar"><div class="adm-savebar-in"><span id="save-state" class="save-state">✓ Tudo salvo</span><span class="grow"></span><button class="btn azul" id="pub" type="button">Salvar edição</button></div></div>`
+  <div class="adm-savebar"><div class="adm-savebar-in"><span id="save-state" class="save-state">✓ Tudo salvo</span><span class="grow"></span><button class="btn perigo" id="del-edicao" type="button" hidden>Excluir edição</button><button class="btn azul" id="pub" type="button">Salvar edição</button></div></div>`
 
   $('sair').hidden = false
   $('sair').onclick = async () => {
@@ -361,6 +362,7 @@ function painel(root) {
     openEdition(data)
   }
   $('pub').onclick = saveEdition
+  $('del-edicao').onclick = deleteEdition
 
   const ordem = $('section-order-list')
   ORDEM_SECOES.forEach((item) => ordem.append(criarLinhaOrdemSecao(item)))
@@ -446,10 +448,15 @@ async function moderateYearMessage(ev) {
 
 async function loadEditions(selectId) {
   const picker = $('edition-picker')
-  const { data, error } = await sb.from('edicoes').select('id,numero,ano,publicada_em').order('publicada_em', { ascending: false })
+  let consulta = await sb.from('edicoes').select('id,numero,ano,publicada_em,oculta').order('publicada_em', { ascending: false })
+  if (consulta.error) {  // banco sem a coluna "oculta": lista sem ela
+    const semColuna = await sb.from('edicoes').select('id,numero,ano,publicada_em').order('publicada_em', { ascending: false })
+    if (!semColuna.error) { consulta = semColuna; temOculta = false }
+  } else temOculta = true
+  const { data, error } = consulta
   if (error) { picker.innerHTML = '<option value="">Erro ao carregar edições</option>'; return msg('Não foi possível listar as edições: ' + error.message) }
   listaEdicoes = data || []
-  picker.innerHTML = `<option value="">Nova edição (ainda não salva)</option>${listaEdicoes.map((e) => `<option value="${esc(e.id)}">Edição ${String(e.numero).padStart(2, '0')} · ${esc(e.publicada_em)}</option>`).join('')}`
+  picker.innerHTML = `<option value="">Nova edição (ainda não salva)</option>${listaEdicoes.map((e) => `<option value="${esc(e.id)}">Edição ${String(e.numero).padStart(2, '0')} · ${esc(e.publicada_em)}${e.oculta ? ' · 🔒 oculta' : ''}</option>`).join('')}`
   const alvo = selectId ?? listaEdicoes[0]?.id
   if (!alvo) return openEdition(null)
   const { data: full, error: erroEdicao } = await sb.from('edicoes').select('*').eq('id', alvo).single()
@@ -461,8 +468,10 @@ function openEdition(edition) {
   edicaoAtual = edition
   const content = edition?.conteudo && !Array.isArray(edition.conteudo) ? edition.conteudo : {}
   $('edition-picker').value = edition?.id || ''
-  $('edit-status').textContent = edition ? `Editando edição ${String(edition.numero).padStart(2, '0')}` : 'Nova edição'
+  $('edit-status').textContent = edition ? `Editando edição ${String(edition.numero).padStart(2, '0')}${edition.oculta ? ' · 🔒 oculta ao público' : ''}` : 'Nova edição'
+  $('po').value = edition?.oculta ? 'sim' : 'nao'
   $('pub').textContent = edition ? 'Salvar alterações' : 'Publicar edição'
+  $('del-edicao').hidden = !edition
   $('pn').value = edition?.numero ?? (Math.max(0, ...listaEdicoes.map((e) => Number(e.numero) || 0)) + 1)
   $('pa').value = edition?.ano ?? 1
   $('pd').value = edition?.publicada_em || new Date().toISOString().slice(0, 10)
@@ -532,6 +541,9 @@ async function saveEdition() {
     const urls = [...articles.flatMap((item) => [item.link, item.imagem]), content.especial_fim_de_ano.imagem, ...content.datas.map((item) => item.link)]
     if (urls.some((url) => url && !/^https?:\/\//i.test(url))) return msg('Os links da notícia e da imagem devem começar com http:// ou https://.')
     const record = { numero: Number($('pn').value), ano: Number($('pa').value) || 1, publicada_em: $('pd').value, conteudo: content }
+    const ocultar = $('po').value === 'sim'
+    if (ocultar && !temOculta) return msg('Para ocultar edições, rode antes o arquivo supabase_ocultar_edicoes.sql no SQL Editor do Supabase.')
+    if (temOculta) record.oculta = ocultar
     const result = edicaoAtual?.id
       ? await sb.from('edicoes').update(record).eq('id', edicaoAtual.id).select().single()
       : await sb.from('edicoes').insert(record).select().single()
@@ -543,6 +555,30 @@ async function saveEdition() {
   } finally {
     button.disabled = false
     button.textContent = edicaoAtual ? 'Salvar alterações' : 'Publicar edição'
+  }
+}
+
+/* Exclui a edição inteira (todas as seções e textos). Pede duas confirmações porque não há como desfazer. */
+async function deleteEdition() {
+  const alvo = edicaoAtual
+  if (!alvo?.id) return
+  const numero = String(alvo.numero)
+  if (!confirm(`Excluir a Edição ${numero.padStart(2, '0')} INTEIRA?\n\nTodas as seções, notícias e textos dela serão apagados e a edição deixará de aparecer no jornal. Esta ação não pode ser desfeita.`)) return
+  const digitado = prompt(`Para confirmar, digite o número da edição (${numero}):`)
+  if (digitado === null) return
+  if (digitado.trim() !== numero) return msg('O número digitado não confere. Nenhuma edição foi excluída.')
+  const button = $('del-edicao')
+  button.disabled = true
+  try {
+    const { data, error } = await sb.from('edicoes').delete().eq('id', alvo.id).select('id')
+    if (error) return msg('Não foi possível excluir a edição: ' + error.message)
+    if (!data?.length) return msg('Nada foi excluído. Confira se você está logado como administrador.')
+    await loadEditions()
+    toast(`Edição ${numero.padStart(2, '0')} excluída.`)
+  } catch (error) {
+    msg(error.message || 'Não foi possível excluir a edição.')
+  } finally {
+    button.disabled = false
   }
 }
 

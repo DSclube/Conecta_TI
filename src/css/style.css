@@ -937,3 +937,8 @@ body.high-contrast .esp>.esp-deco,body.high-contrast .esp-arvore{display:none!im
 .admin-user:hover{color:var(--navy2);transform:translateY(-1px);box-shadow:0 3px 8px #1f2b4533}
 .admin-user:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 @media(max-width:640px){.admin-user{width:44px;height:44px}}
+
+/* Faixa que avisa o administrador de que está vendo uma edição oculta */
+.aviso-oculta{padding:.5rem 1rem;background:#fff1c9;border-bottom:2px solid #e0b43c;color:#5c4308;font-size:.82rem;text-align:center}
+.aviso-oculta[hidden]{display:none}
+@media print{.aviso-oculta{display:none!important}}

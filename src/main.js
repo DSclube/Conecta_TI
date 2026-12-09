@@ -25,6 +25,7 @@ function registerView(e, article) {
 
 function show(e) {
   cur = e
+  $('aviso-oculta').hidden = !e.oculta  // edição oculta: só chega aqui quem é administrador logado
   // Decoração de Natal: só aparece nas edições em que o administrador ativou o tema
   document.body.classList.toggle('tema-natal', !Array.isArray(e.conteudo) && e.conteudo?.tema_natal?.ativo === 'sim')
   $('sel').value = e.id
@@ -87,7 +88,7 @@ async function load() {
     $('sel').innerHTML = ''
     return
   }
-  $('sel').innerHTML = eds.map((e) => `<option value="${esc(e.id)}">Edição ${String(e.numero).padStart(2, '0')} – ${new Date(e.publicada_em + 'T12:00').toLocaleDateString('pt-BR')}</option>`).join('')
+  $('sel').innerHTML = eds.map((e) => `<option value="${esc(e.id)}">Edição ${String(e.numero).padStart(2, '0')} – ${new Date(e.publicada_em + 'T12:00').toLocaleDateString('pt-BR')}${e.oculta ? ' 🔒 oculta' : ''}</option>`).join('')
   const id = decodeURIComponent(location.hash.slice(1))
   const requested = new URLSearchParams(location.search).get('edicao')
   show(eds.find((x) => String(x.id) === requested) || eds.find((x) => String(x.id) === id) || eds[0])

@@ -45,6 +45,14 @@ export function secaoEspecial(especial, mensagens) {
 
 // Revela mais mensagens ao clicar no botão ou ao chegar ao fim da rolagem
 export function initEspecial(root = document) {
+  // Ao abrir "Deixe também a sua mensagem", leva o formulário para o meio da tela
+  // (no celular ele abria na base da página, escondido pelo rodapé fixo, e parecia que nada acontecia)
+  const envio = root.querySelector('.esp-enviar')
+  envio?.addEventListener('toggle', () => {
+    if (!envio.open) return
+    const reduzir = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => envio.querySelector('form')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'center' }))
+  })
   const lista = root.querySelector('.esp-lista')
   const botao = root.querySelector('[data-esp-mais]')
   if (!lista || !botao) return

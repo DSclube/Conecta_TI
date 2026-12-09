@@ -32,8 +32,12 @@ as $$ select exists (
 alter table public.edicoes enable row level security;
 alter table public.admins enable row level security;
 
+-- Edições ocultas: só administradores logados enxergam (veja também supabase_ocultar_edicoes.sql)
+alter table public.edicoes add column if not exists oculta boolean not null default false;
 drop policy if exists "leitura publica" on public.edicoes;
-create policy "leitura publica" on public.edicoes for select using (true);
+create policy "leitura publica" on public.edicoes for select to anon using (not oculta);
+drop policy if exists "leitura de logados" on public.edicoes;
+create policy "leitura de logados" on public.edicoes for select to authenticated using (not oculta or (select public.is_admin()));
 drop policy if exists "admin insere" on public.edicoes;
 create policy "admin insere" on public.edicoes for insert to authenticated with check ((select public.is_admin()));
 drop policy if exists "admin altera" on public.edicoes;
