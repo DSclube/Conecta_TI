@@ -43,12 +43,7 @@ function melhoresDoAno(e, cfg) {
   const ano = String(e.publicada_em || '').slice(0, 4) || new Date().getFullYear()
   const vaga = (rotulo, nome) => `<li${nome ? '' : ' class="vazio"'}><small>${esc(rotulo)}</small><strong>${nome ? esc(nome) : 'A definir'}</strong></li>`
   const cards = CATEGORIAS.map((cat) => {
-    let itens
-    if (cat.porCurso) itens = CURSOS.map(([id, nome]) => vaga(nome, vencedoresDe(cfg, cat.id, id)))
-    else {
-      const nomes = vencedoresDe(cfg, cat.id, 'geral').split('\n').filter(Boolean)
-      itens = Array.from({ length: Math.max(3, nomes.length) }, (_, i) => vaga(`${i + 1}º lugar`, nomes[i]))
-    }
+    const itens = CURSOS.map(([id, nome]) => vaga(nome, vencedoresDe(cfg, cat.id, id)))
     return `<li class="melhor-card"><span class="medalha">${ICONES[cat.icone]}</span><h3>${esc(cat.titulo)}</h3><i class="fio"></i><p class="melhor-desc">${esc(cat.descricao(ano))}</p><span class="melhor-tag">${esc(cat.rotulo)}</span><ul class="melhor-lista">${itens.join('')}</ul></li>`
   }).join('')
   return `<section id="melhores-do-ano" class="sec melhores" aria-labelledby="melhores-titulo"><div class="melhores-box">${confete()}<div class="melhores-intro"><img class="melhores-trofeu" src="/melhores/trofeu.webp" alt="" width="520" height="440" decoding="async"><div><h2 id="melhores-titulo">Os Melhores do Ano</h2><p>Uma homenagem aos alunos que se destacaram em ${esc(ano)}!</p></div></div><ul class="melhores-cards">${cards}</ul></div></section>`

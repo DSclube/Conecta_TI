@@ -211,9 +211,7 @@ function criarCard(cfg, dados = {}, aberto = true) {
 
 function camposMelhores() {
   const entrada = (cat, id, rotulo) => `<label><span class="lbl">${esc(rotulo)}</span><input data-win="${cat.id}" data-curso="${id}" type="text" maxlength="120" placeholder="Nome do aluno"></label>`
-  const grupos = CATEGORIAS.map((cat) => `<fieldset class="melhores-cat"><legend>${esc(cat.titulo)} <em>${esc(cat.rotulo)}</em></legend><p class="hint">${esc(cat.criterio)}</p>${cat.porCurso
-    ? `<div class="melhores-grid">${CURSOS.map(([id, nome]) => entrada(cat, id, nome)).join('')}</div>`
-    : `<label><span class="lbl">Alunos classificados (um por linha)</span><textarea data-win="${cat.id}" data-curso="geral" rows="4" maxlength="600" placeholder="Um nome por linha, do 1º ao último colocado"></textarea></label>`}</fieldset>`).join('')
+  const grupos = CATEGORIAS.map((cat) => `<fieldset class="melhores-cat"><legend>${esc(cat.titulo)} <em>${esc(cat.rotulo)}</em></legend><p class="hint">${esc(cat.criterio)}</p><div class="melhores-grid">${CURSOS.map(([id, nome]) => entrada(cat, id, nome)).join('')}</div></fieldset>`).join('')
   return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div>${grupos}`
 }
 
@@ -226,7 +224,7 @@ function preencherMelhores(dados = {}) {
 function lerMelhores() {
   const c = $('fmelhores'), vencedores = {}
   c.querySelectorAll('[data-win]').forEach((el) => {
-    const valor = el.value.split('\n').map((linha) => linha.trim()).filter(Boolean).join('\n')
+    const valor = el.value.trim()
     if (!valor) return
     ;(vencedores[el.dataset.win] ||= {})[el.dataset.curso] = valor
   })

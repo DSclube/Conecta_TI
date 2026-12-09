@@ -904,8 +904,7 @@ body.high-contrast .esp>.esp-deco,body.high-contrast .esp-arvore{display:none!im
   .melhores-intro h2{font-size:1.45rem;margin:0 0 .15rem}
   .melhores-intro p{font-size:.78rem}
   .melhores-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem}
-  .melhor-card{grid-column:span 2;max-width:none;padding:.6rem .5rem .7rem;break-inside:avoid;flex-basis:auto}
-  .melhor-card:nth-child(n+4){grid-column:span 3}
+  .melhor-card{grid-column:span 3;max-width:none;padding:.6rem .5rem .7rem;break-inside:avoid;flex-basis:auto}
   .medalha{width:34px;height:34px;box-shadow:0 0 0 2px #e9c46a77}
   .medalha svg{width:18px;height:18px}
   .melhor-card h3{min-height:0;margin:.25rem 0 0;font-size:.85rem}
