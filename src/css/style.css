@@ -672,7 +672,6 @@ body{padding-bottom:calc(var(--rod-h,44px) + 1rem)}
    ========================================================================== */
 :root{
   --nw:clamp(90px,11.5vw,185px);     /* largura dos galhos do topo */
-  --nwb:clamp(80px,10vw,165px);      /* largura dos galhos de baixo */
   /* espaço lateral que o cabeçalho reserva para os galhos do topo */
   --mpad:max(clamp(1rem,2.5vw,2.5rem),calc(var(--nw) + 16px - max(0px,(100vw - 1440px)/2)));
 }
@@ -686,14 +685,11 @@ body.tema-natal .natal-neve,body.tema-natal .natal-cantos{display:block}
   animation:neve-balanca 9s ease-in-out var(--d,0s) infinite alternate}
 @keyframes neve-balanca{from{transform:translateY(-6px) rotate(-10deg)}to{transform:translateY(8px) rotate(12deg)}}
 
-/* Galhos nos cantos: os de cima rolam com a página; os de baixo ficam
-   fixos na borda da tela, logo acima do rodapé */
+/* Galhos nos cantos superiores: rolam com a página */
 .natal-cantos{display:none;position:absolute;top:0;left:0;right:0;height:0;z-index:6;pointer-events:none}
 .nc{position:absolute;display:block;height:auto;max-width:none;user-select:none;-webkit-user-drag:none}
 .nc-se{top:0;left:0;width:var(--nw)}
 .nc-sd{top:0;right:0;width:calc(var(--nw) * .86)}
-.nc-ie{position:fixed;left:0;bottom:var(--rod-h,44px);width:calc(var(--nwb) * .9)}
-.nc-id{position:fixed;right:0;bottom:var(--rod-h,44px);width:var(--nwb)}
 
 /* Cabeçalho abre espaço para os galhos e o botão Login sai da frente deles */
 @media(min-width:641px){
@@ -708,7 +704,6 @@ body.tema-natal .natal-neve,body.tema-natal .natal-cantos{display:block}
   filter:drop-shadow(0 2px 3px #172a3a33)}
 body.tema-natal .tit h1 .gorro{display:block}
 
-@media(max-width:900px){.nc-ie,.nc-id{display:none}}
 @media(max-width:640px){
   .nc-se{width:70px}
   .nc-sd{width:58px}
