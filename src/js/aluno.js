@@ -27,7 +27,7 @@ export function renderAluno(e, i) {
     try { await navigator.clipboard.writeText(location.href); toast('Link copiado!') } catch { prompt('Copie o link:', location.href) }
   }
   botao('pdf').onclick = () => window.print()
-  botao('imagem').onclick = () => baixarImagem(a, i, ano, obrigado)
+  botao('imagem').onclick = () => baixarImagem(a, i, ano, obrigado, coordenacao)
   return true
 }
 
@@ -59,9 +59,10 @@ const carregar = (src) => new Promise((ok) => {
 })
 
 // Cartão 1080 x 1350 (formato 4:5), desenhado no navegador
-async function baixarImagem(a, i, ano, obrigado) {
+async function baixarImagem(a, i, ano, obrigado, coordenacao) {
   const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 })
   const x = c.getContext('2d')
+  if (i < 4) return imagemSaep(c, x, a, coordenacao)
   const [foto] = await Promise.all([carregar(a.imagem), document.fonts?.load("700 60px 'Playfair Display'")])
   const fundo = x.createLinearGradient(0, 0, 0, 1350)
   fundo.addColorStop(0, '#24427a'); fundo.addColorStop(1, '#0d1a36')
@@ -79,7 +80,7 @@ async function baixarImagem(a, i, ano, obrigado) {
     x.fillText(linha, 540, y); y += altura
   }
   escrever(`MELHORES DO ANO ${ano}`, "700 54px 'Playfair Display', Georgia, serif", '#e8b94a', 58)
-  escrever((i < 4 ? 'Nota máxima na prova SAEP SENAI' : VAGAS[i].selo).toUpperCase(), '700 26px sans-serif', '#fff', 34)
+  escrever(VAGAS[i].selo.toUpperCase(), '700 26px sans-serif', '#fff', 34)
   if (foto) {
     const L = 420, A = 500, k = Math.max(L / foto.width, A / foto.height), w = L / k, h = A / k
     x.drawImage(foto, (foto.width - w) / 2, (foto.height - h) / 4, w, h, 330, y, L, A)
@@ -99,6 +100,10 @@ async function baixarImagem(a, i, ano, obrigado) {
   y = 1225
   escrever(obrigado, '24px sans-serif', '#fff', 40)
   escrever('Coordenação dos cursos de TI · SENAI CIMATEC', '700 22px sans-serif', '#e8b94a', 30)
+  salvar(c, a, foto)
+}
+
+function salvar(c, a, foto) {
   try {
     c.toBlob((blob) => {
       const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `melhores-do-ano-${a.nome.toLowerCase().replace(/\s+/g, '-')}.png` })
@@ -107,4 +112,46 @@ async function baixarImagem(a, i, ano, obrigado) {
       if (a.imagem && !foto) toast('A foto não pôde ser incluída. Anexe o arquivo pelo painel.')
     })
   } catch { toast('Não foi possível gerar a imagem. Use “Salvar em PDF”.') }
+}
+
+// Top One SAEP: arte pronta (título e rodapé) com foto, nome, curso, frase e agradecimento por cima.
+// A arte traz o ano 2026: para outro ano, troque public/melhores/fundo-saep.webp.
+async function imagemSaep(c, x, a, coordenacao) {
+  const [fundo, foto] = await Promise.all([carregar('/melhores/fundo-saep.webp'), carregar(a.imagem), document.fonts?.load("700 52px 'Playfair Display'")])
+  if (!fundo) return toast('Não foi possível carregar o fundo da imagem. Tente novamente.')
+  x.drawImage(fundo, 0, 0, 1080, 1350)
+  x.textAlign = 'center'
+  const quebrar = (texto, fonte) => {
+    x.font = fonte
+    const linhas = ['']
+    for (const palavra of texto.split(/\s+/).filter(Boolean)) {
+      const atual = linhas[linhas.length - 1], teste = atual ? `${atual} ${palavra}` : palavra
+      if (atual && x.measureText(teste).width > 880) linhas.push(palavra)
+      else linhas[linhas.length - 1] = teste
+    }
+    return linhas
+  }
+  const blocos = [
+    [a.nome, "700 52px 'Playfair Display', Georgia, serif", '#fff', 58, 0],
+    [a.curso, '28px sans-serif', '#f9c74f', 36, 4],
+    [a.frase && `“${limpo(a.frase)}”`, 'italic 30px Georgia, serif', '#f6dfa4', 40, 22],
+    [coordenacao && limpo(coordenacao), '25px sans-serif', '#fff', 36, 28]
+  ].filter(([texto]) => texto).map(([texto, fonte, cor, altura, antes]) => ({ linhas: quebrar(texto, fonte), fonte, cor, altura, antes }))
+  const alturaTexto = blocos.reduce((t, b) => t + b.antes + b.linhas.length * b.altura, 0)
+  // A foto ocupa o que sobra entre o título e o rodapé
+  const A = Math.max(260, Math.min(550, 1160 - 236 - 30 - alturaTexto)), L = Math.round(A * 0.84)
+  let y = 236
+  if (foto) {
+    const k = Math.max(L / foto.width, A / foto.height), w = L / k, h = A / k
+    x.drawImage(foto, (foto.width - w) / 2, (foto.height - h) / 4, w, h, 540 - L / 2, y, L, A)
+    x.strokeStyle = '#f9c74f'; x.lineWidth = 4; x.strokeRect(540 - L / 2, y, L, A)
+  }
+  y += A + 30
+  x.textBaseline = 'top'
+  for (const b of blocos) {
+    y += b.antes
+    x.font = b.fonte; x.fillStyle = b.cor
+    for (const linha of b.linhas) { x.fillText(linha, 540, y); y += b.altura }
+  }
+  salvar(c, a, foto)
 }
