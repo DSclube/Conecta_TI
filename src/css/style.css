@@ -934,3 +934,6 @@ button.dt{width:100%;border-width:3px 0 0;border-style:solid;font:inherit;text-a
 button.dt:hover,button.dt:focus-visible{transform:translateY(-3px);box-shadow:0 8px 18px #0005}
 .dt-mais{display:block;margin-top:.3rem;font-size:.8rem;text-decoration:underline}
 @media print{.dt-mais{display:none}}
+
+.mda-mensagem{max-width:760px;margin:-.6rem auto 2.4rem;padding:1rem 1.5rem;border-block:1px solid #e8b94a99;background:#ffffff0f;border-radius:10px;text-align:center;font-size:1.05rem;line-height:1.65}
+#out>*+.top3{margin-top:2rem}

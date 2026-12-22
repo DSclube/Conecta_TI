@@ -7,3 +7,5 @@ export const CURSOS = ['Informática para Internet', 'Ford Enter', 'Pós-Técnic
 
 const SAEP = { selo: 'Top One SAEP', titulo: 'Top One SAEP', dica: 'Nota máxima na prova SAEP SENAI.' }
 export const VAGAS = [SAEP, SAEP, SAEP, SAEP, { selo: 'Destaque em competições e hackathons', titulo: 'Competições e hackathons', dica: 'Destaque nas competições e hackathons do SENAI.' }]
+
+export const MENSAGEM_PADRAO = 'Parabéns a todos os alunos pela conquista da nota máxima no SAEP! Essa conquista reflete a dedicação, o esforço e o compromisso de vocês com a excelência. Obrigado por representarem tão bem nossa instituição!'

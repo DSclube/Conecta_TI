@@ -1,7 +1,7 @@
 import { $, esc, paras, foto, dm, longDate, richText, img } from './util.js'
 import { initTechCarousel } from './carousel.js'
 import { secaoEspecial, initEspecial } from './especial.js'
-import { VAGAS } from './melhores.js'
+import { VAGAS, MENSAGEM_PADRAO } from './melhores.js'
 
 const TC_SETA_ESQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
 const TC_SETA_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
@@ -22,6 +22,7 @@ const linkMais = (e, artigo) => {
 // Seção "Os Melhores do Ano": só é montada quando a edição a ativa no painel
 function melhoresDoAno(e, cfg) {
   const ano = String(e.publicada_em || '').slice(0, 4) || new Date().getFullYear()
+  const mensagem = cfg?.mensagem ?? MENSAGEM_PADRAO
   const cards = VAGAS.map((vaga, i) => {
     const a = cfg?.alunos?.[i] || {}
     const nome = a.nome || 'Nome do aluno'
@@ -32,7 +33,7 @@ function melhoresDoAno(e, cfg) {
       <div class="mda-historia"><p>${a.trajetoria ? esc(a.trajetoria.replace(/[*>#]/g, '')) : 'Em breve, a trajetória até o curso técnico.'}</p>${a.trajetoria ? `<button type="button" data-aluno="${i}" aria-haspopup="dialog">Ler mais<span class="sr-only"> sobre ${esc(nome)}</span></button>` : ''}</div>
       ${a.trajetoria ? `<dialog class="mda-dialog" aria-label="Trajetória de ${esc(nome)}"><form method="dialog"><button aria-label="Fechar">×</button></form><h3>${esc(nome)}</h3><p class="mda-info">${info}</p>${paras(a.trajetoria)}</dialog>` : ''}</li>`
   }).join('')
-  return `<section id="melhores-do-ano" class="sec melhores" aria-labelledby="melhores-titulo"><div class="mda"><header class="mda-topo"><img src="/melhores/trofeu.webp" alt="" width="520" height="440"><div><h2 id="melhores-titulo">Melhores do Ano</h2><p>Talento, dedicação e grandes conquistas que inspiraram ${esc(ano)}!</p></div></header><ul class="mda-cards">${cards}</ul></div></section>`
+  return `<section id="melhores-do-ano" class="sec melhores" aria-labelledby="melhores-titulo"><div class="mda"><header class="mda-topo"><img src="/melhores/trofeu.webp" alt="" width="520" height="440"><div><h2 id="melhores-titulo">Melhores do Ano</h2><p>Talento, dedicação e grandes conquistas que inspiraram ${esc(ano)}!</p></div></header>${mensagem ? `<p class="mda-mensagem">${esc(mensagem)}</p>` : ''}<ul class="mda-cards">${cards}</ul></div></section>`
 }
 
 function initMelhores(raiz) {
@@ -100,11 +101,15 @@ export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
   const extras = ex.map((x) => `<section id="${slug(x.secao || x.titulo)}" class="sec"><h2 class="sh">${esc(x.secao || x.titulo)}</h2><article class="extra comimg">${foto(x.imagem, '', x.legenda, x.descricao_imagem || x.legenda || x.titulo)}<div><h3>${esc(x.titulo)}</h3>${paras(x.texto)}${linkMais(e, x)}${articleStats(e, x, metrics, liked)}</div></article></section>`).join('')
   const approvedMessages = (yearMessages || []).filter((item) => item?.aprovada && item?.professor && item?.mensagem)
   const special = especialFimDeAno ? secaoEspecial(especial, approvedMessages) : ''
-  const sections = { melhores_do_ano: melhoresAtivo ? melhoresDoAno(e, c.melhores_do_ano) : '', noticias: otherNews, tecnologia: tech, datas: dates, extras, especial_fim_de_ano: special }
-  const defaultOrder = ['melhores_do_ano', 'noticias', 'tecnologia', 'datas', 'extras', 'especial_fim_de_ano']
+  const sections = { destaque: top, melhores_do_ano: melhoresAtivo ? melhoresDoAno(e, c.melhores_do_ano) : '', noticias: otherNews, tecnologia: tech, datas: dates, extras, especial_fim_de_ano: special }
+  const defaultOrder = ['destaque', 'melhores_do_ano', 'noticias', 'tecnologia', 'datas', 'extras', 'especial_fim_de_ano']
   const savedOrder = Array.isArray(c.ordem_secoes) ? c.ordem_secoes.filter((key) => defaultOrder.includes(key)) : []
-  const sectionOrder = [...(savedOrder.includes('melhores_do_ano') ? [] : ['melhores_do_ano']), ...savedOrder, ...defaultOrder.filter((key) => key !== 'melhores_do_ano' && !savedOrder.includes(key))]
-  $('out').innerHTML = (top + sectionOrder.map((key) => sections[key]).join('')) || '<p class="vazio">Esta edição ainda não tem conteúdo.</p>'
+  // Edições salvas antes mantêm o destaque no topo
+  const sectionOrder = [...savedOrder]
+  if (!sectionOrder.includes('melhores_do_ano')) sectionOrder.unshift('melhores_do_ano')
+  if (!sectionOrder.includes('destaque')) sectionOrder.unshift('destaque')
+  sectionOrder.push(...defaultOrder.filter((key) => !sectionOrder.includes(key)))
+  $('out').innerHTML = sectionOrder.map((key) => sections[key]).join('') || '<p class="vazio">Esta edição ainda não tem conteúdo.</p>'
   initTechCarousel($('out'))
   initMelhores($('out'))
   initDatas($('out'))
@@ -113,12 +118,13 @@ export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
   // Links de navegação só para as seções que existem
   const orderedNav = sectionOrder.flatMap((key) => key === 'extras'
     ? ex.map((x) => [1, slug(x.secao || x.titulo), x.secao || x.titulo])
+    : key === 'destaque' ? [[p || sec.length === 1 || ev.length, 'destaque', p ? 'Destaque' : sec.length === 1 ? 'Notícias' : 'Eventos']]
     : key === 'melhores_do_ano' ? [[melhoresAtivo, 'melhores-do-ano', 'Os Melhores do Ano']]
       : key === 'noticias' ? [[sec.length > 1, 'noticias', 'Outras notícias']]
       : key === 'tecnologia' ? [[te.length, 'tecnologia', 'Tecnologia']]
         : key === 'datas' ? [[da.length, 'datas', 'Datas']]
           : [[especialFimDeAno, 'especial-fim-de-ano', 'Especial de fim de ano']])
-  const nav = [[p || sec.length === 1 || ev.length, 'destaque', p ? 'Destaque' : sec.length === 1 ? 'Notícias' : 'Eventos'], ...orderedNav]
+  const nav = orderedNav
   $('anchors').innerHTML = nav.filter((n) => n[0]).map((n) => `<a href="#${n[1]}" data-s="${n[1]}">${esc(n[2])}</a>`).join('')
   document.title = `Connecta TI – Edição ${e.numero}`
 }

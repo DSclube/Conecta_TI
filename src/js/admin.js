@@ -1,6 +1,6 @@
 import { sb } from './supabase.js'
 import { $, toast } from './util.js'
-import { CURSOS, VAGAS } from './melhores.js'
+import { CURSOS, VAGAS, MENSAGEM_PADRAO } from './melhores.js'
 
 const EMAIL_ADMIN = 'ds.clube00@gmail.com'
 const TIPOS_IMAGEM = 'image/jpeg,image/png,image/webp,image/gif'
@@ -31,7 +31,7 @@ const LISTAS = {
   extras: { titulo: 'Outras seções', desc: 'Seções livres, com o nome que você escolher.', item: 'Seção', add: 'Adicionar seção', campos: [['secao', 'Nome da seção'], ...NOTICIA] }
 }
 const ORDEM_LISTAS = ['secundarias', 'tecnologia', 'eventos', 'datas', 'extras']
-const ORDEM_SECOES = [['melhores_do_ano', 'Os Melhores do Ano'], ['noticias', 'Outras notícias'], ['tecnologia', 'Tecnologia'], ['datas', 'Datas importantes'], ['extras', 'Outras seções'], ['especial_fim_de_ano', 'Especial de fim de ano']]
+const ORDEM_SECOES = [['destaque', 'Notícia principal (destaque, com notícia lateral e eventos)'], ['melhores_do_ano', 'Os Melhores do Ano'], ['noticias', 'Outras notícias'], ['tecnologia', 'Tecnologia'], ['datas', 'Datas importantes'], ['extras', 'Outras seções'], ['especial_fim_de_ano', 'Especial de fim de ano']]
 
 let edicaoAtual = null
 let listaEdicoes = []
@@ -217,20 +217,21 @@ function camposMelhores() {
     <div class="melhores-grid">${texto('nome', 'Nome completo', 'maxlength="120"')}${texto('curso', 'Curso', 'maxlength="120" list="mda-cursos"')}${texto('turma', 'Turma (opcional)', 'maxlength="20" placeholder="2026.1"')}</div>
     ${texto('frase', 'Frase de destaque', 'maxlength="160"')}
     <label><span class="lbl">Trajetória (abre em “Ler mais”)</span><textarea data-f="trajetoria" rows="6" placeholder="Como chegou ao curso técnico e como foi a experiência. Deixe uma linha em branco entre os parágrafos."></textarea></label></fieldset>`).join('')
-  return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div><datalist id="mda-cursos">${CURSOS.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>${alunos}`
+  return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div><label><span class="lbl">Mensagem de parabéns (abaixo do subtítulo)</span><textarea data-f="mensagem" rows="4">${esc(MENSAGEM_PADRAO)}</textarea></label><datalist id="mda-cursos">${CURSOS.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>${alunos}`
 }
 
 const vagasAdmin = () => [...$('fmelhores').querySelectorAll('[data-aluno-vaga]')]
 
 function preencherMelhores(dados = {}) {
   $('fmelhores').querySelector('[data-f="ativo"]').value = dados.ativo === 'sim' ? 'sim' : 'nao'
+  $('fmelhores').querySelector('[data-f="mensagem"]').value = dados.mensagem ?? MENSAGEM_PADRAO
   vagasAdmin().forEach((el, i) => { el.querySelector('[data-image-file]').value = ''; preencher(el, dados.alunos?.[i]) })
 }
 
 async function lerMelhores() {
   const alunos = []
   for (const el of vagasAdmin()) alunos.push(await articleData(el))
-  return { ativo: $('fmelhores').querySelector('[data-f="ativo"]').value === 'sim' ? 'sim' : 'nao', alunos }
+  return { ativo: $('fmelhores').querySelector('[data-f="ativo"]').value === 'sim' ? 'sim' : 'nao', mensagem: $('fmelhores').querySelector('[data-f="mensagem"]').value.trim(), alunos }
 }
 
 /* ---------- Ordem das seções ---------- */
@@ -341,7 +342,7 @@ function painel(root) {
       ${ORDEM_LISTAS.map((key) => `<section class="admin-section" id="sec-${key}" data-l="${key}">${heading(key, LISTAS[key].titulo, LISTAS[key].desc, '<div class="section-heading-actions"><button type="button" class="btn ghost remove-section">Excluir seção</button></div>')}<div class="rows"></div><button type="button" class="adm-add add">＋ ${esc(LISTAS[key].add)}</button></section>`).join('')}
       <section class="admin-section special-editor" id="sec-especial">${heading('especial', 'Especial de fim de ano', 'Escolha em qual edição o especial aparece. Opcionalmente, cole uma URL ou anexe uma imagem.')}<div id="fspecial" class="admin-item plain"><div class="fields">${ESPECIAL.map(campo).join('')}</div></div></section>
       <section class="admin-section melhores-editor" id="sec-melhores">${heading('melhores', 'Os Melhores do Ano', 'Homenagem aos alunos que mais se destacaram. A seção só aparece ao público quando estiver ativada abaixo; são 4 alunos Top One SAEP e 1 destaque em competições e hackathons.')}<div id="fmelhores" class="admin-item plain">${camposMelhores()}</div></section>
-      <section class="admin-section section-order-editor" id="sec-ordem">${heading('ordem', 'Ordem das seções no jornal', 'Use as setas para escolher a sequência das seções exibidas abaixo do destaque.')}<div id="section-order-list" class="section-order-list"></div></section>
+      <section class="admin-section section-order-editor" id="sec-ordem">${heading('ordem', 'Ordem das seções no jornal', 'Use as setas para escolher a sequência das seções do jornal, incluindo a notícia principal.')}<div id="section-order-list" class="section-order-list"></div></section>
       <section class="admin-section year-messages-admin" id="sec-mensagens">${heading('mensagens', 'Mensagens do especial de fim de ano', 'As mensagens são anônimas e só aparecem no jornal depois da aprovação.')}<div id="year-messages-admin-list" class="year-messages-admin-list"><p class="admin-empty">Carregando mensagens…</p></div></section>
     </div>
   </div>
@@ -485,7 +486,10 @@ function openEdition(edition) {
   preencherMelhores(content.melhores_do_ano)
   const sectionOrder = Array.isArray(content.ordem_secoes) ? content.ordem_secoes : []
   const faltantes = ORDEM_SECOES.map(([key]) => key).filter((key) => !sectionOrder.includes(key))
-  const sortedOrder = [...faltantes.filter((key) => key === 'melhores_do_ano'), ...sectionOrder.filter((key) => ORDEM_SECOES.some(([id]) => id === key)), ...faltantes.filter((key) => key !== 'melhores_do_ano')]
+  const sortedOrder = sectionOrder.filter((key) => ORDEM_SECOES.some(([id]) => id === key))
+  if (faltantes.includes('melhores_do_ano')) sortedOrder.unshift('melhores_do_ano')
+  if (faltantes.includes('destaque')) sortedOrder.unshift('destaque')
+  sortedOrder.push(...faltantes.filter((key) => !sortedOrder.includes(key)))
   const orderList = $('section-order-list')
   orderList.replaceChildren(...sortedOrder.map((key) => criarLinhaOrdemSecao(ORDEM_SECOES.find(([id]) => id === key))))
   atualizarOrdemSecoes(orderList)
