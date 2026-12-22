@@ -31,6 +31,16 @@ export function renderAluno(e, i) {
   return true
 }
 
+// Resumos escritos para a imagem dos homenageados de 2026 (identificados pelo primeiro nome)
+const RESUMOS = {
+  marcio: 'Formado em Eletrotécnica, ampliei meus conhecimentos em Redes de Computadores. No SENAI CIMATEC, encontrei estrutura e profissionais que fortalecem minha caminhada.',
+  yolanda: 'De São Sebastião do Passé, abracei uma bolsa integral em Redes de Computadores. O SENAI CIMATEC transformou minha trajetória e abriu portas para o meu futuro.',
+  lua: 'Entrei quase sem saber programar e, com professores dedicados e projetos práticos, passei a desenvolver sistemas completos, do front-end ao banco de dados.',
+  arthur: 'Movido pelo desejo de criar soluções e ajudar pessoas, encontrei em Desenvolvimento de Sistemas uma base sólida, que me abriu portas na tecnologia.',
+  lucca: '1º lugar no Grand Prix Petrobras, 3º no E-Agro e no INDEX SENAI e reconhecimento global no NASA Space Apps. No CIMATEC, venci a timidez e ganhei confiança.'
+}
+const primeiroNome = (nome) => String(nome).trim().split(/\s+/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 function resumir(texto, limite = 180) {
   if (texto.length <= limite) return texto
   const trecho = texto.slice(0, limite + 1)
@@ -80,9 +90,10 @@ async function baixarImagem(a, i, ano, obrigado) {
   escrever([a.curso, a.turma && `Turma ${a.turma}`].filter(Boolean).join(' | '), '26px sans-serif', '#c9d4ee', 58)
   if (a.frase) escrever(`“${limpo(a.frase)}”`, 'italic 32px Georgia, serif', '#f6dfa4', 44)
   // Resumo da trajetória: primeiras frases, até 180 caracteres
-  const historia = resumir(limpo(a.trajetoria).replace(/\s+/g, ' '))
+  const historia = (ano === '2026' && RESUMOS[primeiroNome(a.nome)]) || resumir(limpo(a.trajetoria).replace(/\s+/g, ' '))
   if (historia) {
-    y += 40
+    x.fillStyle = '#e8b94a'; x.fillRect(480, y - 8, 120, 3)
+    y += 60
     escrever(historia, '30px sans-serif', '#fff', 46)
   }
   y = 1225
