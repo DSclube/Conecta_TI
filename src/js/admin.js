@@ -1,6 +1,6 @@
 import { sb } from './supabase.js'
 import { $, toast } from './util.js'
-import { CURSOS, VAGAS, MENSAGEM_PADRAO } from './melhores.js'
+import { CURSOS, VAGAS, MENSAGEM_PADRAO, COORDENACAO_PADRAO } from './melhores.js'
 
 const EMAIL_ADMIN = 'ds.clube00@gmail.com'
 const TIPOS_IMAGEM = 'image/jpeg,image/png,image/webp,image/gif'
@@ -216,8 +216,8 @@ function camposMelhores() {
     <div class="admin-image"><span class="lbl">Foto do aluno</span><div class="img-pick"><label class="btn cinza file-pick">Anexar foto<input data-image-file type="file" accept="${TIPOS_IMAGEM}" hidden></label><span class="or">ou</span><input data-f="imagem" type="url" placeholder="Cole o link da foto (https://…)" aria-label="Link da foto"></div><div class="image-preview" aria-live="polite"></div></div>
     <div class="melhores-grid">${texto('nome', 'Nome completo', 'maxlength="120"')}${texto('curso', 'Curso', 'maxlength="120" list="mda-cursos"')}${texto('turma', 'Turma (opcional)', 'maxlength="20" placeholder="2026.1"')}</div>
     ${texto('frase', 'Frase de destaque', 'maxlength="160"')}
-    <label><span class="lbl">Trajetória (abre em “Ler mais”)</span><textarea data-f="trajetoria" rows="6" placeholder="Como chegou ao curso técnico e como foi a experiência. Deixe uma linha em branco entre os parágrafos."></textarea></label></fieldset>`).join('')
-  return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div><label><span class="lbl">Mensagem de parabéns (abaixo do subtítulo)</span><textarea data-f="mensagem" rows="4">${esc(MENSAGEM_PADRAO)}</textarea></label><datalist id="mda-cursos">${CURSOS.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>${alunos}`
+    <label><span class="lbl">Trajetória (página aberta pelo “Ler mais”)</span><textarea data-f="trajetoria" rows="6" placeholder="Como chegou ao curso técnico e como foi a experiência. Deixe uma linha em branco entre os parágrafos."></textarea></label></fieldset>`).join('')
+  return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div><label><span class="lbl">Mensagem de parabéns (abaixo do subtítulo)</span><textarea data-f="mensagem" rows="4">${esc(MENSAGEM_PADRAO)}</textarea></label><label><span class="lbl">Agradecimento da coordenação (página de cada aluno)</span><textarea data-f="coordenacao" rows="4">${esc(COORDENACAO_PADRAO)}</textarea></label><datalist id="mda-cursos">${CURSOS.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>${alunos}`
 }
 
 const vagasAdmin = () => [...$('fmelhores').querySelectorAll('[data-aluno-vaga]')]
@@ -225,13 +225,14 @@ const vagasAdmin = () => [...$('fmelhores').querySelectorAll('[data-aluno-vaga]'
 function preencherMelhores(dados = {}) {
   $('fmelhores').querySelector('[data-f="ativo"]').value = dados.ativo === 'sim' ? 'sim' : 'nao'
   $('fmelhores').querySelector('[data-f="mensagem"]').value = dados.mensagem ?? MENSAGEM_PADRAO
+  $('fmelhores').querySelector('[data-f="coordenacao"]').value = dados.coordenacao ?? COORDENACAO_PADRAO
   vagasAdmin().forEach((el, i) => { el.querySelector('[data-image-file]').value = ''; preencher(el, dados.alunos?.[i]) })
 }
 
 async function lerMelhores() {
   const alunos = []
   for (const el of vagasAdmin()) alunos.push(await articleData(el))
-  return { ativo: $('fmelhores').querySelector('[data-f="ativo"]').value === 'sim' ? 'sim' : 'nao', mensagem: $('fmelhores').querySelector('[data-f="mensagem"]').value.trim(), alunos }
+  return { ativo: $('fmelhores').querySelector('[data-f="ativo"]').value === 'sim' ? 'sim' : 'nao', mensagem: $('fmelhores').querySelector('[data-f="mensagem"]').value.trim(), coordenacao: $('fmelhores').querySelector('[data-f="coordenacao"]').value.trim(), alunos }
 }
 
 /* ---------- Ordem das seções ---------- */

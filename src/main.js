@@ -2,6 +2,7 @@ import './css/style.css'
 import { sb } from './js/supabase.js'
 import { $, esc, toast } from './js/util.js'
 import { renderEdition, renderArticle, renderDateDetail } from './js/render.js'
+import { renderAluno } from './js/aluno.js'
 import { DEMO } from './js/demo.js'
 import { initPrivacyUI, hasAnalyticsConsent } from './js/privacy.js'
 
@@ -30,6 +31,7 @@ function show(e) {
   document.body.classList.toggle('tema-natal', !Array.isArray(e.conteudo) && e.conteudo?.tema_natal?.ativo === 'sim')
   $('sel').value = e.id
   const params = new URLSearchParams(location.search)
+  if (params.has('aluno') && renderAluno(e, Number(params.get('aluno')))) return
   if (params.has('data')) {
     const c = Array.isArray(e.conteudo) ? {} : e.conteudo || {}
     const date = c.datas?.[Number(params.get('data'))]

@@ -30,19 +30,9 @@ function melhoresDoAno(e, cfg) {
     const info = [a.turma && `Turma ${a.turma}`, a.curso || 'Curso do aluno'].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')
     return `<li class="mda-card${i === 4 ? ' mda-comp' : ''}"><p class="mda-selo">${esc(vaga.selo)}</p><div class="mda-foto">${retrato}</div><h3>${esc(nome)}</h3><p class="mda-info">${info}</p>
       <p class="mda-frase">${a.frase ? `“${richText(a.frase)}”` : 'Frase de destaque'}</p>
-      <div class="mda-historia"><p>${a.trajetoria ? esc(a.trajetoria.replace(/[*>#]/g, '')) : 'Em breve, a trajetória até o curso técnico.'}</p>${a.trajetoria ? `<button type="button" data-aluno="${i}" aria-haspopup="dialog">Ler mais<span class="sr-only"> sobre ${esc(nome)}</span></button>` : ''}</div>
-      ${a.trajetoria ? `<dialog class="mda-dialog" aria-label="Trajetória de ${esc(nome)}"><form method="dialog"><button aria-label="Fechar">×</button></form><h3>${esc(nome)}</h3><p class="mda-info">${info}</p>${paras(a.trajetoria)}</dialog>` : ''}</li>`
+      <div class="mda-historia"><p>${a.trajetoria ? esc(a.trajetoria.replace(/[*>#]/g, '')) : 'Em breve, a trajetória até o curso técnico.'}</p>${a.trajetoria ? `<a href="?edicao=${encodeURIComponent(e.id)}&aluno=${i}">Ler mais<span class="sr-only"> sobre ${esc(nome)}</span></a>` : ''}</div></li>`
   }).join('')
   return `<section id="melhores-do-ano" class="sec melhores" aria-labelledby="melhores-titulo"><div class="mda"><header class="mda-topo"><img src="/melhores/trofeu.webp" alt="" width="520" height="440"><div><h2 id="melhores-titulo">Melhores do Ano</h2><p>Talento, dedicação e grandes conquistas que inspiraram ${esc(ano)}!</p></div></header>${mensagem ? `<p class="mda-mensagem">${esc(mensagem)}</p>` : ''}<ul class="mda-cards">${cards}</ul></div></section>`
-}
-
-function initMelhores(raiz) {
-  raiz.querySelectorAll('.mda-card').forEach((card) => {
-    const botao = card.querySelector('[data-aluno]'), caixa = card.querySelector('dialog')
-    if (!botao) return
-    botao.onclick = () => caixa.showModal()
-    caixa.onclick = (ev) => { if (ev.target === caixa) caixa.close() }
-  })
 }
 
 function initDatas(raiz) {
@@ -111,7 +101,6 @@ export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
   sectionOrder.push(...defaultOrder.filter((key) => !sectionOrder.includes(key)))
   $('out').innerHTML = sectionOrder.map((key) => sections[key]).join('') || '<p class="vazio">Esta edição ainda não tem conteúdo.</p>'
   initTechCarousel($('out'))
-  initMelhores($('out'))
   initDatas($('out'))
   initEspecial($('out'))
 

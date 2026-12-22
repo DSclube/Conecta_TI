@@ -9,3 +9,5 @@ const SAEP = { selo: 'Top One SAEP', titulo: 'Top One SAEP', dica: 'Nota máxima
 export const VAGAS = [SAEP, SAEP, SAEP, SAEP, { selo: 'Destaque em competições e hackathons', titulo: 'Competições e hackathons', dica: 'Destaque nas competições e hackathons do SENAI.' }]
 
 export const MENSAGEM_PADRAO = 'Parabéns a todos os alunos pela conquista da nota máxima no SAEP! Essa conquista reflete a dedicação, o esforço e o compromisso de vocês com a excelência. Obrigado por representarem tão bem nossa instituição!'
+
+export const COORDENACAO_PADRAO = 'A coordenação dos cursos de TI do SENAI CIMATEC parabeniza você por esta conquista. Sua dedicação inspira colegas e professores e mostra o valor de uma formação construída com esforço e compromisso. Desejamos muito sucesso nos próximos passos da sua carreira.'
