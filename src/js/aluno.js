@@ -61,7 +61,7 @@ async function baixarImagem(a, i, ano, obrigado) {
     x.fillText(linha, 540, y); y += altura
   }
   escrever(`MELHORES DO ANO ${ano}`, "700 54px 'Playfair Display', Georgia, serif", '#e8b94a', 58)
-  escrever(VAGAS[i].selo.toUpperCase(), '700 26px sans-serif', '#fff', 34)
+  escrever((i < 4 ? 'Nota máxima na prova SAEP SENAI' : VAGAS[i].selo).toUpperCase(), '700 26px sans-serif', '#fff', 34)
   if (foto) {
     const L = 420, A = 500, k = Math.max(L / foto.width, A / foto.height), w = L / k, h = A / k
     x.drawImage(foto, (foto.width - w) / 2, (foto.height - h) / 4, w, h, 330, y, L, A)
@@ -71,6 +71,30 @@ async function baixarImagem(a, i, ano, obrigado) {
   escrever(a.nome, "700 52px 'Playfair Display', Georgia, serif", '#fff', 58)
   escrever([a.curso, a.turma && `Turma ${a.turma}`].filter(Boolean).join(' | '), '26px sans-serif', '#c9d4ee', 58)
   if (a.frase) escrever(`“${limpo(a.frase)}”`, 'italic 32px Georgia, serif', '#f6dfa4', 44)
+  // Trajetória no espaço livre: diminui a letra até caber e, se ainda não couber, corta com reticências
+  const historia = limpo(a.trajetoria).replace(/\s+/g, ' ')
+  if (historia) {
+    y += 20
+    let tamanho = 30, linhas, altura, maximo
+    do {
+      tamanho -= 2
+      altura = Math.round(tamanho * 1.45)
+      x.font = `${tamanho}px sans-serif`
+      linhas = ['']
+      for (const palavra of historia.split(' ')) {
+        const atual = linhas[linhas.length - 1], teste = atual ? `${atual} ${palavra}` : palavra
+        if (atual && x.measureText(teste).width > 880) linhas.push(palavra)
+        else linhas[linhas.length - 1] = teste
+      }
+      maximo = Math.max(0, Math.floor((1175 - y) / altura) + 1)
+    } while (linhas.length > maximo && tamanho > 20)
+    if (linhas.length > maximo) {
+      linhas = linhas.slice(0, maximo)
+      if (maximo) linhas[maximo - 1] = `${linhas[maximo - 1].replace(/\s+\S*$/, '')}…`
+    }
+    x.fillStyle = '#fff'
+    for (const linha of linhas) { x.fillText(linha, 540, y); y += altura }
+  }
   y = 1225
   escrever(obrigado, '24px sans-serif', '#fff', 40)
   escrever('Coordenação dos cursos de TI · SENAI CIMATEC', '700 22px sans-serif', '#e8b94a', 30)
