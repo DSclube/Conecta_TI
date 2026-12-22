@@ -27,26 +27,8 @@ export function renderAluno(e, i) {
     try { await navigator.clipboard.writeText(location.href); toast('Link copiado!') } catch { prompt('Copie o link:', location.href) }
   }
   botao('pdf').onclick = () => window.print()
-  botao('imagem').onclick = () => baixarImagem(a, i, ano, obrigado, coordenacao)
+  botao('imagem').onclick = () => baixarImagem(a, i, coordenacao)
   return true
-}
-
-// Resumos escritos para a imagem dos homenageados de 2026 (identificados pelo primeiro nome)
-const RESUMOS = {
-  marcio: 'Formado em Eletrotécnica, ampliei meus conhecimentos em Redes de Computadores. No SENAI CIMATEC, encontrei estrutura e profissionais que fortalecem minha caminhada.',
-  yolanda: 'De São Sebastião do Passé, abracei uma bolsa integral em Redes de Computadores. O SENAI CIMATEC transformou minha trajetória e abriu portas para o meu futuro.',
-  lua: 'Entrei quase sem saber programar e, com professores dedicados e projetos práticos, passei a desenvolver sistemas completos, do front-end ao banco de dados.',
-  arthur: 'Movido pelo desejo de criar soluções e ajudar pessoas, encontrei em Desenvolvimento de Sistemas uma base sólida, que me abriu portas na tecnologia.',
-  lucca: '1º lugar no Grand Prix Petrobras, 3º no E-Agro e no INDEX SENAI e reconhecimento global no NASA Space Apps. No CIMATEC, venci a timidez e ganhei confiança.'
-}
-const primeiroNome = (nome) => String(nome).trim().split(/\s+/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
-function resumir(texto, limite = 180) {
-  if (texto.length <= limite) return texto
-  const trecho = texto.slice(0, limite + 1)
-  const fim = Math.max(...['. ', '! ', '? '].map((p) => trecho.lastIndexOf(p)))
-  if (fim > 60) return trecho.slice(0, fim + 1)
-  return `${trecho.slice(0, trecho.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`
 }
 
 const carregar = (src) => new Promise((ok) => {
@@ -57,51 +39,6 @@ const carregar = (src) => new Promise((ok) => {
   foto.onerror = () => ok(null)
   foto.src = src
 })
-
-// Cartão 1080 x 1350 (formato 4:5), desenhado no navegador
-async function baixarImagem(a, i, ano, obrigado, coordenacao) {
-  const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 })
-  const x = c.getContext('2d')
-  if (i < 4) return imagemSaep(c, x, a, coordenacao)
-  const [foto] = await Promise.all([carregar(a.imagem), document.fonts?.load("700 60px 'Playfair Display'")])
-  const fundo = x.createLinearGradient(0, 0, 0, 1350)
-  fundo.addColorStop(0, '#24427a'); fundo.addColorStop(1, '#0d1a36')
-  x.fillStyle = fundo; x.fillRect(0, 0, 1080, 1350)
-  x.strokeStyle = '#e8b94a'; x.lineWidth = 4; x.strokeRect(36, 36, 1008, 1278)
-  x.textAlign = 'center'
-  let y = 110
-  const escrever = (texto, fonte, cor, altura) => {
-    x.font = fonte; x.fillStyle = cor
-    let linha = ''
-    for (const palavra of texto.split(/\s+/)) {
-      const teste = linha ? `${linha} ${palavra}` : palavra
-      if (linha && x.measureText(teste).width > 900) { x.fillText(linha, 540, y); y += altura; linha = palavra } else linha = teste
-    }
-    x.fillText(linha, 540, y); y += altura
-  }
-  escrever(`MELHORES DO ANO ${ano}`, "700 54px 'Playfair Display', Georgia, serif", '#e8b94a', 58)
-  escrever(VAGAS[i].selo.toUpperCase(), '700 26px sans-serif', '#fff', 34)
-  if (foto) {
-    const L = 420, A = 500, k = Math.max(L / foto.width, A / foto.height), w = L / k, h = A / k
-    x.drawImage(foto, (foto.width - w) / 2, (foto.height - h) / 4, w, h, 330, y, L, A)
-    x.strokeRect(330, y, L, A)
-    y += A + 75
-  } else y += 150
-  escrever(a.nome, "700 52px 'Playfair Display', Georgia, serif", '#fff', 58)
-  escrever([a.curso, a.turma && `Turma ${a.turma}`].filter(Boolean).join(' | '), '26px sans-serif', '#c9d4ee', 58)
-  if (a.frase) escrever(`“${limpo(a.frase)}”`, 'italic 32px Georgia, serif', '#f6dfa4', 44)
-  // Resumo da trajetória: primeiras frases, até 180 caracteres
-  const historia = (ano === '2026' && RESUMOS[primeiroNome(a.nome)]) || resumir(limpo(a.trajetoria).replace(/\s+/g, ' '))
-  if (historia) {
-    x.fillStyle = '#e8b94a'; x.fillRect(480, y - 8, 120, 3)
-    y += 60
-    escrever(historia, '30px sans-serif', '#fff', 46)
-  }
-  y = 1225
-  escrever(obrigado, '24px sans-serif', '#fff', 40)
-  escrever('Coordenação dos cursos de TI · SENAI CIMATEC', '700 22px sans-serif', '#e8b94a', 30)
-  salvar(c, a, foto)
-}
 
 function salvar(c, a, foto) {
   try {
@@ -114,10 +51,13 @@ function salvar(c, a, foto) {
   } catch { toast('Não foi possível gerar a imagem. Use “Salvar em PDF”.') }
 }
 
-// Top One SAEP: arte pronta (título e rodapé) com foto, nome, curso, frase e agradecimento por cima.
-// A arte traz o ano 2026: para outro ano, troque public/melhores/fundo-saep.webp.
-async function imagemSaep(c, x, a, coordenacao) {
-  const [fundo, foto] = await Promise.all([carregar('/melhores/fundo-saep.webp'), carregar(a.imagem), document.fonts?.load("700 52px 'Playfair Display'")])
+// Cartão 1080 x 1350 (formato 4:5): arte pronta (título e rodapé) com foto, nome, curso, frase e agradecimento por cima.
+// As artes trazem o ano 2026: para outro ano, troque os arquivos em public/melhores/.
+async function baixarImagem(a, i, coordenacao) {
+  const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 })
+  const x = c.getContext('2d')
+  const arte = i === 4 ? '/melhores/fundo-competicoes.webp' : '/melhores/fundo-saep.webp'
+  const [fundo, foto] = await Promise.all([carregar(arte), carregar(a.imagem), document.fonts?.load("700 52px 'Playfair Display'")])
   if (!fundo) return toast('Não foi possível carregar o fundo da imagem. Tente novamente.')
   x.drawImage(fundo, 0, 0, 1080, 1350)
   x.textAlign = 'center'
