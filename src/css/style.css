@@ -950,4 +950,17 @@ button.dt:hover,button.dt:focus-visible{transform:translateY(-3px);box-shadow:0 
 .aluno-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:2rem}
 .aluno-acoes>*{border:0;border-radius:99px;padding:.65rem 1.3rem;background:#16284c;color:#fff;font:inherit;font-weight:700;font-size:.9rem;text-decoration:none;cursor:pointer}
 @media(max-width:600px){.aluno-page header{flex-direction:column;text-align:center}}
+/* Computador: página do aluno em formato de cartão (foto à esquerda, texto à direita) */
+@media screen and (min-width:900px){
+  .article-page.aluno-page{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);max-width:1120px;padding:0;border:2px solid #dcae4e;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px #16284c26}
+  .aluno-page header{flex-direction:column;justify-content:center;gap:1.2rem;padding:2rem;text-align:center;border:0;background:linear-gradient(160deg,#24427a,#0d1a36);color:#fff}
+  .aluno-page header img{width:100%;max-width:270px}
+  .article-page.aluno-page header h1{color:#fff;font-size:2rem;overflow-wrap:anywhere}
+  .aluno-page header .aluno-curso{color:#f6dfa4}
+  .aluno-corpo{padding:2rem 2.5rem;align-self:center}
+  .aluno-corpo>:first-child{margin-top:0}
+  .aluno-page blockquote{margin:0 0 1.4rem;text-align:left}
+  .aluno-page aside{margin-top:1.4rem}
+  .aluno-acoes{justify-content:flex-start;margin-top:1.4rem}
+}
 @media print{.aluno-acoes,.article-mast a{display:none!important}.aluno-page{border:0;margin:0;padding:0}.aluno-page header img{width:45mm}.aluno-page aside{break-inside:avoid}}

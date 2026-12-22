@@ -16,10 +16,11 @@ export function renderAluno(e, i) {
   document.querySelector('.acts').hidden = true
   $('out').innerHTML = `<article class="article-page aluno-page">
     <header>${img(a.imagem, '', `Foto de ${a.nome}`)}<div><span class="aluno-selo">${esc(VAGAS[i].selo)}</span><h1>${esc(a.nome)}</h1><p class="aluno-obrigado">${obrigado}</p><p class="aluno-curso">${[a.curso, a.turma && `Turma ${a.turma}`].filter(Boolean).map(esc).join(' | ')}</p></div></header>
+    <div class="aluno-corpo">
     ${a.frase ? `<blockquote>“${esc(limpo(a.frase))}”</blockquote>` : ''}
     ${a.trajetoria ? `<h2>Minha trajetória</h2>${paras(a.trajetoria)}` : ''}
-    ${coordenacao ? `<aside><h2>Mensagem da coordenação</h2>${paras(coordenacao)}</aside>` : ''}
-    <div class="aluno-acoes"><button type="button" data-a="link">Copiar link</button><a data-a="linkedin" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.href)}">Compartilhar no LinkedIn</a><button type="button" data-a="pdf">Salvar em PDF</button><button type="button" data-a="imagem">Baixar imagem</button></div></article>`
+    ${i < 4 || coordenacao ? `<aside><h2>Aluno Destaque</h2>${i < 4 ? '<p><strong>Nota máxima na prova SAEP SENAI.</strong></p>' : ''}${coordenacao ? paras(coordenacao) : ''}</aside>` : ''}
+    <div class="aluno-acoes"><button type="button" data-a="link">Copiar link</button><a data-a="linkedin" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.href)}">Compartilhar no LinkedIn</a><button type="button" data-a="pdf">Salvar em PDF</button><button type="button" data-a="imagem">Baixar imagem</button></div></div></article>`
   document.title = `${a.nome} — Melhores do Ano ${ano}`
   const botao = (nome) => $('out').querySelector(`[data-a="${nome}"]`)
   botao('link').onclick = async () => {
