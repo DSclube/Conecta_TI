@@ -23,7 +23,7 @@ export const DEMO = [{
       { titulo: 'Você sabia?', texto: 'O primeiro vírus de computador surgiu em 1986 e se chamava “Brain”.' }
     ],
     datas: [
-      { data: '2026-03-02', titulo: 'Abertura das inscrições do Pós-Técnico' },
+      { data: '2026-03-02', titulo: 'Abertura das inscrições do Pós-Técnico', contexto: 'Texto de exemplo: explique aqui a importância desta data.' },
       { data: '2026-05-03', titulo: 'Último dia de inscrição' }
     ],
     extras: [

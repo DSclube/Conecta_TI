@@ -44,6 +44,14 @@ function initMelhores(raiz) {
   })
 }
 
+function initDatas(raiz) {
+  raiz.querySelectorAll('.dt-item').forEach((item) => {
+    const caixa = item.querySelector('dialog')
+    item.querySelector('button.dt').onclick = () => caixa.showModal()
+    caixa.onclick = (ev) => { if (ev.target === caixa) caixa.close() }
+  })
+}
+
 export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
   const c = Array.isArray(e.conteudo) ? {} : e.conteudo || {}
   const p = c.principal?.titulo ? c.principal : null
@@ -83,7 +91,12 @@ export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
 
   const otherNews = sec.length > 1 ? `<section id="noticias" class="sec"><h2 class="sh">Outras notícias</h2><div class="cards">${sec.map((s) => `<article class="card">${foto(s.imagem, '', s.legenda, s.descricao_imagem || s.legenda || s.titulo)}<h3>${esc(s.titulo)}</h3>${paras(s.texto)}${linkMais(e, s)}${articleStats(e, s, metrics, liked)}</article>`).join('')}</div></section>` : ''
   const tech = te.length ? `<section id="tecnologia" class="sec tc"><div class="tc-head"><h2 class="sh">Tecnologia</h2>${te.length > 1 ? `<div class="tc-ctrl"><button class="tc-btn" type="button" data-tc="prev" aria-label="Notícias anteriores">${TC_SETA_ESQ}</button><button class="tc-btn" type="button" data-tc="next" aria-label="Próximas notícias">${TC_SETA_DIR}</button></div>` : ''}</div><div class="tc-track" role="region" aria-roledescription="carrossel" aria-label="Notícias de tecnologia">${te.map((t, i) => `<article class="card tc-item" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${te.length}">${foto(t.imagem, '', t.legenda, t.descricao_imagem || t.legenda || t.titulo)}<h3>${esc(t.titulo)}</h3><div class="tc-more">${paras(t.texto)}${linkMais(e, t)}${articleStats(e, t, metrics, liked)}</div></article>`).join('')}</div></section>` : ''
-  const dates = da.length ? `<section id="datas" class="sec datas"><h2 class="sh">Datas importantes no mundo de tecnologia</h2><div class="cal">${da.map((d, i) => { const [x, m] = dm(d.data); return `<div class="dt c${i % 5}"><time><b>${x}</b>${m}</time><span class="dt-title">${esc(d.titulo)}</span></div>` }).join('')}</div></section>` : ''
+  const dates = da.length ? `<section id="datas" class="sec datas"><h2 class="sh">Datas importantes no mundo de tecnologia</h2><div class="cal">${da.map((d, i) => {
+    const [x, m] = dm(d.data)
+    const miolo = `<time><b>${x}</b>${m}</time><span class="dt-title">${esc(d.titulo)}${d.contexto ? '<span class="dt-mais">Saiba mais</span>' : ''}</span>`
+    if (!d.contexto) return `<div class="dt c${i % 5}">${miolo}</div>`
+    return `<div class="dt-item"><button type="button" class="dt c${i % 5}" aria-haspopup="dialog">${miolo}</button><dialog class="mda-dialog" aria-label="${esc(d.titulo)}"><form method="dialog"><button aria-label="Fechar">×</button></form><p class="mda-info">${x} ${m}</p><h3>${esc(d.titulo)}</h3>${paras(d.contexto)}</dialog></div>`
+  }).join('')}</div></section>` : ''
   const extras = ex.map((x) => `<section id="${slug(x.secao || x.titulo)}" class="sec"><h2 class="sh">${esc(x.secao || x.titulo)}</h2><article class="extra comimg">${foto(x.imagem, '', x.legenda, x.descricao_imagem || x.legenda || x.titulo)}<div><h3>${esc(x.titulo)}</h3>${paras(x.texto)}${linkMais(e, x)}${articleStats(e, x, metrics, liked)}</div></article></section>`).join('')
   const approvedMessages = (yearMessages || []).filter((item) => item?.aprovada && item?.professor && item?.mensagem)
   const special = especialFimDeAno ? secaoEspecial(especial, approvedMessages) : ''
@@ -94,6 +107,7 @@ export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
   $('out').innerHTML = (top + sectionOrder.map((key) => sections[key]).join('')) || '<p class="vazio">Esta edição ainda não tem conteúdo.</p>'
   initTechCarousel($('out'))
   initMelhores($('out'))
+  initDatas($('out'))
   initEspecial($('out'))
 
   // Links de navegação só para as seções que existem

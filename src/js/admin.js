@@ -27,7 +27,7 @@ const LISTAS = {
   secundarias: { titulo: 'Notícias secundárias', desc: 'Notícias que aparecem abaixo do destaque da capa.', item: 'Matéria', add: 'Adicionar matéria', campos: NOTICIA },
   tecnologia: { titulo: 'Notícias de tecnologia', desc: 'Novidades do mundo da tecnologia.', item: 'Matéria', add: 'Adicionar matéria', campos: NOTICIA },
   eventos: { titulo: 'Próximos eventos', desc: 'Eventos que aparecem na lista lateral da capa.', item: 'Evento', add: 'Adicionar evento', campos: [['titulo', 'Nome do evento'], ['data', 'Data', 'date'], ['local', 'Local ou link']] },
-  datas: { titulo: 'Datas importantes no mundo da tecnologia', desc: 'Cadastre datas informativas, exibidas apenas para consulta.', item: 'Data', add: 'Adicionar data', campos: [['data', 'Data', 'date'], ['titulo', 'O que acontece']] },
+  datas: { titulo: 'Datas importantes no mundo da tecnologia', desc: 'Cadastre as datas. Com a contextualização preenchida, o leitor pode clicar na data para lê-la.', item: 'Data', add: 'Adicionar data', campos: [['data', 'Data', 'date'], ['titulo', 'O que acontece'], ['contexto', 'Contextualização (abre ao clicar na data)', 'area']] },
   extras: { titulo: 'Outras seções', desc: 'Seções livres, com o nome que você escolher.', item: 'Seção', add: 'Adicionar seção', campos: [['secao', 'Nome da seção'], ...NOTICIA] }
 }
 const ORDEM_LISTAS = ['secundarias', 'tecnologia', 'eventos', 'datas', 'extras']

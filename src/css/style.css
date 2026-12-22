@@ -927,3 +927,10 @@ body.high-contrast .esp>.esp-deco,body.high-contrast .esp-arvore{display:none!im
 @media print{.aviso-oculta{display:none!important}}
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Datas clicáveis */
+.dt-item{display:grid}
+button.dt{width:100%;border-width:3px 0 0;border-style:solid;font:inherit;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
+button.dt:hover,button.dt:focus-visible{transform:translateY(-3px);box-shadow:0 8px 18px #0005}
+.dt-mais{display:block;margin-top:.3rem;font-size:.8rem;text-decoration:underline}
+@media print{.dt-mais{display:none}}
