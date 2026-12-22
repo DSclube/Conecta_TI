@@ -1,6 +1,6 @@
 import { sb } from './supabase.js'
 import { $, toast } from './util.js'
-import { CURSOS, CATEGORIAS } from './melhores.js'
+import { CURSOS, VAGAS } from './melhores.js'
 
 const EMAIL_ADMIN = 'ds.clube00@gmail.com'
 const TIPOS_IMAGEM = 'image/jpeg,image/png,image/webp,image/gif'
@@ -211,25 +211,26 @@ function criarCard(cfg, dados = {}, aberto = true) {
 /* ---------- Os Melhores do Ano ---------- */
 
 function camposMelhores() {
-  const entrada = (cat, id, rotulo) => `<label><span class="lbl">${esc(rotulo)}</span><input data-win="${cat.id}" data-curso="${id}" type="text" maxlength="120" placeholder="Nome do aluno"></label>`
-  const grupos = CATEGORIAS.map((cat) => `<fieldset class="melhores-cat"><legend>${esc(cat.titulo)} <em>${esc(cat.rotulo)}</em></legend><p class="hint">${esc(cat.criterio)}</p><div class="melhores-grid">${CURSOS.map(([id, nome]) => entrada(cat, id, nome)).join('')}</div></fieldset>`).join('')
-  return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div>${grupos}`
+  const texto = (f, rotulo, extra = '') => `<label><span class="lbl">${rotulo}</span><input data-f="${f}" type="text" ${extra}></label>`
+  const alunos = VAGAS.map((vaga, i) => `<fieldset class="melhores-cat" data-aluno-vaga="${i}"><legend>${esc(vaga.titulo)}${i < 4 ? ` <em>Aluno ${i + 1}</em>` : ''}</legend><p class="hint">${esc(vaga.dica)}</p>
+    <div class="admin-image"><span class="lbl">Foto do aluno</span><div class="img-pick"><label class="btn cinza file-pick">Anexar foto<input data-image-file type="file" accept="${TIPOS_IMAGEM}" hidden></label><span class="or">ou</span><input data-f="imagem" type="url" placeholder="Cole o link da foto (https://…)" aria-label="Link da foto"></div><div class="image-preview" aria-live="polite"></div></div>
+    <div class="melhores-grid">${texto('nome', 'Nome completo', 'maxlength="120"')}${texto('curso', 'Curso', 'maxlength="120" list="mda-cursos"')}${texto('turma', 'Turma (opcional)', 'maxlength="20" placeholder="2026.1"')}</div>
+    ${texto('frase', 'Frase de destaque', 'maxlength="160"')}
+    <label><span class="lbl">Trajetória (abre em “Ler mais”)</span><textarea data-f="trajetoria" rows="6" placeholder="Como chegou ao curso técnico e como foi a experiência. Deixe uma linha em branco entre os parágrafos."></textarea></label></fieldset>`).join('')
+  return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div><datalist id="mda-cursos">${CURSOS.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>${alunos}`
 }
+
+const vagasAdmin = () => [...$('fmelhores').querySelectorAll('[data-aluno-vaga]')]
 
 function preencherMelhores(dados = {}) {
-  const c = $('fmelhores')
-  c.querySelector('[data-f="ativo"]').value = dados.ativo === 'sim' ? 'sim' : 'nao'
-  c.querySelectorAll('[data-win]').forEach((el) => { el.value = dados.vencedores?.[el.dataset.win]?.[el.dataset.curso] || '' })
+  $('fmelhores').querySelector('[data-f="ativo"]').value = dados.ativo === 'sim' ? 'sim' : 'nao'
+  vagasAdmin().forEach((el, i) => { el.querySelector('[data-image-file]').value = ''; preencher(el, dados.alunos?.[i]) })
 }
 
-function lerMelhores() {
-  const c = $('fmelhores'), vencedores = {}
-  c.querySelectorAll('[data-win]').forEach((el) => {
-    const valor = el.value.trim()
-    if (!valor) return
-    ;(vencedores[el.dataset.win] ||= {})[el.dataset.curso] = valor
-  })
-  return { ativo: c.querySelector('[data-f="ativo"]').value === 'sim' ? 'sim' : 'nao', vencedores }
+async function lerMelhores() {
+  const alunos = []
+  for (const el of vagasAdmin()) alunos.push(await articleData(el))
+  return { ativo: $('fmelhores').querySelector('[data-f="ativo"]').value === 'sim' ? 'sim' : 'nao', alunos }
 }
 
 /* ---------- Ordem das seções ---------- */
@@ -339,7 +340,7 @@ function painel(root) {
       <section class="admin-section principal-editor" id="sec-principal">${heading('principal', 'Matéria principal', 'O destaque da capa do jornal.')}<div id="fp" class="admin-item plain"><div class="fields">${PRINCIPAL.map(campo).join('')}</div></div></section>
       ${ORDEM_LISTAS.map((key) => `<section class="admin-section" id="sec-${key}" data-l="${key}">${heading(key, LISTAS[key].titulo, LISTAS[key].desc, '<div class="section-heading-actions"><button type="button" class="btn ghost remove-section">Excluir seção</button></div>')}<div class="rows"></div><button type="button" class="adm-add add">＋ ${esc(LISTAS[key].add)}</button></section>`).join('')}
       <section class="admin-section special-editor" id="sec-especial">${heading('especial', 'Especial de fim de ano', 'Escolha em qual edição o especial aparece. Opcionalmente, cole uma URL ou anexe uma imagem.')}<div id="fspecial" class="admin-item plain"><div class="fields">${ESPECIAL.map(campo).join('')}</div></div></section>
-      <section class="admin-section melhores-editor" id="sec-melhores">${heading('melhores', 'Os Melhores do Ano', 'Homenagem aos alunos que mais se destacaram. A seção só aparece ao público quando estiver ativada abaixo; categorias sem nome preenchido mostram apenas o critério.')}<div id="fmelhores" class="admin-item plain">${camposMelhores()}</div></section>
+      <section class="admin-section melhores-editor" id="sec-melhores">${heading('melhores', 'Os Melhores do Ano', 'Homenagem aos alunos que mais se destacaram. A seção só aparece ao público quando estiver ativada abaixo; são 4 alunos Top One SAEP e 1 destaque em competições e hackathons.')}<div id="fmelhores" class="admin-item plain">${camposMelhores()}</div></section>
       <section class="admin-section section-order-editor" id="sec-ordem">${heading('ordem', 'Ordem das seções no jornal', 'Use as setas para escolher a sequência das seções exibidas abaixo do destaque.')}<div id="section-order-list" class="section-order-list"></div></section>
       <section class="admin-section year-messages-admin" id="sec-mensagens">${heading('mensagens', 'Mensagens do especial de fim de ano', 'As mensagens são anônimas e só aparecem no jornal depois da aprovação.')}<div id="year-messages-admin-list" class="year-messages-admin-list"><p class="admin-empty">Carregando mensagens…</p></div></section>
     </div>
@@ -369,6 +370,7 @@ function painel(root) {
   atualizarOrdemSecoes(ordem)
 
   ;[$('fp'), $('fspecial')].forEach((container) => { bindRichText(container); bindImagem(container) })
+  vagasAdmin().forEach(bindImagem)
 
   root.querySelectorAll('section[data-l]').forEach((section) => {
     const cfg = LISTAS[section.dataset.l]
@@ -526,7 +528,7 @@ async function saveEdition() {
         return msg('Para cada imagem, preencha a descrição alternativa ou uma legenda descritiva para leitores de tela.')
       }
     }
-    const content = { principal: await articleData($('fp')), especial_fim_de_ano: await articleData($('fspecial')), tema_natal: { ativo: ler($('ftema')).ativo === 'sim' ? 'sim' : 'nao' }, melhores_do_ano: lerMelhores(), ordem_secoes: [...$('section-order-list').children].map((row) => row.dataset.sectionKey) }
+    const content = { principal: await articleData($('fp')), especial_fim_de_ano: await articleData($('fspecial')), tema_natal: { ativo: ler($('ftema')).ativo === 'sim' ? 'sim' : 'nao' }, melhores_do_ano: await lerMelhores(), ordem_secoes: [...$('section-order-list').children].map((row) => row.dataset.sectionKey) }
     for (const section of document.querySelectorAll('section[data-l]')) {
       const key = section.dataset.l
       if (section.dataset.removed === 'true') { content[key] = []; continue }
@@ -538,7 +540,7 @@ async function saveEdition() {
       content[key] = records
     }
     const articles = [content.principal, ...content.secundarias, ...content.tecnologia, ...content.extras]
-    const urls = [...articles.flatMap((item) => [item.link, item.imagem]), content.especial_fim_de_ano.imagem, ...content.datas.map((item) => item.link)]
+    const urls = [...articles.flatMap((item) => [item.link, item.imagem]), content.especial_fim_de_ano.imagem, ...content.melhores_do_ano.alunos.map((a) => a.imagem), ...content.datas.map((item) => item.link)]
     if (urls.some((url) => url && !/^https?:\/\//i.test(url))) return msg('Os links da notícia e da imagem devem começar com http:// ou https://.')
     const record = { numero: Number($('pn').value), ano: Number($('pa').value) || 1, publicada_em: $('pd').value, conteudo: content }
     const ocultar = $('po').value === 'sim'

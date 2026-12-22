@@ -1,7 +1,7 @@
-import { $, esc, paras, foto, dm, longDate, richText } from './util.js'
+import { $, esc, paras, foto, dm, longDate, richText, img } from './util.js'
 import { initTechCarousel } from './carousel.js'
 import { secaoEspecial, initEspecial } from './especial.js'
-import { CATEGORIAS, CURSOS, ICONES, vencedoresDe } from './melhores.js'
+import { VAGAS } from './melhores.js'
 
 const TC_SETA_ESQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
 const TC_SETA_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
@@ -19,34 +19,29 @@ const linkMais = (e, artigo) => {
   return `<a class="ler-mais" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Ler mais <span aria-hidden="true">↗</span></a>`
 }
 
-// Confete decorativo do fundo de "Os Melhores do Ano": valores fixos (sem sorteio) para a página não "pular" a cada render
-const CORES_CONFETE = ['#dcae4e', '#f3d27a', '#f8f2e4', '#8fb4e8', '#dcae4e', '#e58a93']
-function confete() {
-  return `<div class="confete" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => {
-    const w = 5 + ((i * 7) % 5), forma = i % 3
-    const estilo = [`--x:${(i * 43 + 11) % 100}%`, `--w:${w}px`, `--h:${forma === 0 ? Math.round(w * 2.2) : w}px`, `--r:${forma === 1 ? '50%' : '1px'}`,
-      `--c:${CORES_CONFETE[i % CORES_CONFETE.length]}`, `--o:${(0.45 + ((i * 11) % 4) / 10).toFixed(2)}`, `--t:${10 + ((i * 5) % 8)}s`, `--d:-${(i * 13) % 17}s`,
-      `--dx:${((i * 29) % 61) - 30}px`, `--rot:${360 + ((i * 53) % 360)}deg`].join(';')
-    return `<i style="${estilo}"></i>`
-  }).join('')}</div>`
-}
-
-// Só anima o confete enquanto a seção está visível na tela (economiza bateria e processamento)
-function pausarConfeteForaDaTela(raiz) {
-  const caixa = raiz.querySelector('.melhores-box')
-  if (!caixa || !('IntersectionObserver' in window)) return
-  new IntersectionObserver(([entrada]) => caixa.classList.toggle('confete-pausa', !entrada.isIntersecting)).observe(caixa)
-}
-
 // Seção "Os Melhores do Ano": só é montada quando a edição a ativa no painel
 function melhoresDoAno(e, cfg) {
   const ano = String(e.publicada_em || '').slice(0, 4) || new Date().getFullYear()
-  const vaga = (rotulo, nome) => `<li${nome ? '' : ' class="vazio"'}><small>${esc(rotulo)}</small><strong>${nome ? esc(nome) : 'A definir'}</strong></li>`
-  const cards = CATEGORIAS.map((cat) => {
-    const itens = CURSOS.map(([id, nome]) => vaga(nome, vencedoresDe(cfg, cat.id, id)))
-    return `<li class="melhor-card"><span class="medalha">${ICONES[cat.icone]}</span><h3>${esc(cat.titulo)}</h3><i class="fio"></i><p class="melhor-desc">${esc(cat.descricao(ano))}</p><span class="melhor-tag">${esc(cat.rotulo)}</span><ul class="melhor-lista">${itens.join('')}</ul></li>`
+  const cards = VAGAS.map((vaga, i) => {
+    const a = cfg?.alunos?.[i] || {}
+    const nome = a.nome || 'Nome do aluno'
+    const retrato = img(a.imagem, '', `Foto de ${nome}`) || '<span class="mda-sem-foto" role="img" aria-label="Foto ainda não enviada"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3 23c0-5.500 4-8.500 9-8.500s9 3 9 8.500z"/></svg></span>'
+    const info = [a.turma && `Turma ${a.turma}`, a.curso || 'Curso do aluno'].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')
+    return `<li class="mda-card${i === 4 ? ' mda-comp' : ''}"><p class="mda-selo">${esc(vaga.selo)}</p><div class="mda-foto">${retrato}</div><h3>${esc(nome)}</h3><p class="mda-info">${info}</p>
+      <p class="mda-frase">${a.frase ? `“${richText(a.frase)}”` : 'Frase de destaque'}</p>
+      <div class="mda-historia"><p>${a.trajetoria ? esc(a.trajetoria.replace(/[*>#]/g, '')) : 'Em breve, a trajetória até o curso técnico.'}</p>${a.trajetoria ? `<button type="button" data-aluno="${i}" aria-haspopup="dialog">Ler mais<span class="sr-only"> sobre ${esc(nome)}</span></button>` : ''}</div>
+      ${a.trajetoria ? `<dialog class="mda-dialog" aria-label="Trajetória de ${esc(nome)}"><form method="dialog"><button aria-label="Fechar">×</button></form><h3>${esc(nome)}</h3><p class="mda-info">${info}</p>${paras(a.trajetoria)}</dialog>` : ''}</li>`
   }).join('')
-  return `<section id="melhores-do-ano" class="sec melhores" aria-labelledby="melhores-titulo"><div class="melhores-box">${confete()}<div class="melhores-intro"><img class="melhores-trofeu" src="/melhores/trofeu.webp" alt="" width="520" height="440" decoding="async"><div><h2 id="melhores-titulo">Os Melhores do Ano</h2><p>Uma homenagem aos alunos que se destacaram em ${esc(ano)}!</p></div></div><ul class="melhores-cards">${cards}</ul></div></section>`
+  return `<section id="melhores-do-ano" class="sec melhores" aria-labelledby="melhores-titulo"><div class="mda"><header class="mda-topo"><img src="/melhores/trofeu.webp" alt="" width="520" height="440"><div><h2 id="melhores-titulo">Melhores do Ano</h2><p>Talento, dedicação e grandes conquistas que inspiraram ${esc(ano)}!</p></div></header><ul class="mda-cards">${cards}</ul></div></section>`
+}
+
+function initMelhores(raiz) {
+  raiz.querySelectorAll('.mda-card').forEach((card) => {
+    const botao = card.querySelector('[data-aluno]'), caixa = card.querySelector('dialog')
+    if (!botao) return
+    botao.onclick = () => caixa.showModal()
+    caixa.onclick = (ev) => { if (ev.target === caixa) caixa.close() }
+  })
 }
 
 export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
@@ -98,7 +93,7 @@ export function renderEdition(e, metrics = {}, liked = [], yearMessages = []) {
   const sectionOrder = [...(savedOrder.includes('melhores_do_ano') ? [] : ['melhores_do_ano']), ...savedOrder, ...defaultOrder.filter((key) => key !== 'melhores_do_ano' && !savedOrder.includes(key))]
   $('out').innerHTML = (top + sectionOrder.map((key) => sections[key]).join('')) || '<p class="vazio">Esta edição ainda não tem conteúdo.</p>'
   initTechCarousel($('out'))
-  pausarConfeteForaDaTela($('out'))
+  initMelhores($('out'))
   initEspecial($('out'))
 
   // Links de navegação só para as seções que existem
