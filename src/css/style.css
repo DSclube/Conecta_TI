@@ -766,6 +766,8 @@ body.high-contrast .top3>.main::before{display:none}
 .mda-historia{padding:1rem}
 .mda-historia p{font-size:.95rem;line-height:1.6}
 .mda-historia a{padding:.65rem 2rem;font-size:.95rem}
+/* 5º card SAEP (último antes do destaque) centralizado, com a mesma largura dos outros */
+.mda-card:nth-child(5){grid-column:1/-1;justify-self:center;width:calc(50% - .75rem)}
 .mda-comp{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto auto 1fr;column-gap:1.5rem;align-content:start}
 .mda-comp .mda-selo{grid-column:1/-1;justify-self:center}
 .mda-comp .mda-foto{grid-column:1;grid-row:2/span 4;justify-self:center;align-self:start}
@@ -776,6 +778,7 @@ body.high-contrast .top3>.main::before{display:none}
 @media(max-width:640px){
   .mda-cards{grid-template-columns:minmax(0,1fr)}
   .mda-comp{display:flex}
+  .mda-card:nth-child(5){width:100%}
   .mda-comp h3{margin-top:1rem}
 }
 @media print{.mda-historia a{display:none}}

@@ -1,4 +1,4 @@
-// Página individual do aluno homenageado: ?edicao=<id>&aluno=<0 a 4>
+// Página individual do aluno homenageado: ?edicao=<id>&aluno=<0 a 5>
 import { $, esc, paras, img, longDate, toast } from './util.js'
 import { VAGAS, COORDENACAO_PADRAO } from './melhores.js'
 
@@ -19,7 +19,7 @@ export function renderAluno(e, i) {
     <div class="aluno-corpo">
     ${a.frase ? `<blockquote>“${esc(limpo(a.frase))}”</blockquote>` : ''}
     ${a.trajetoria ? `<h2>Minha trajetória</h2>${paras(a.trajetoria)}` : ''}
-    ${i < 4 || coordenacao ? `<aside><h2>Aluno Destaque</h2>${i < 4 ? '<p><strong>Nota máxima na prova SAEP SENAI.</strong></p>' : ''}${coordenacao ? paras(coordenacao) : ''}</aside>` : ''}
+    ${i !== 4 || coordenacao ? `<aside><h2>Aluno Destaque</h2>${i !== 4 ? '<p><strong>Nota máxima na prova SAEP SENAI.</strong></p>' : ''}${coordenacao ? paras(coordenacao) : ''}</aside>` : ''}
     <div class="aluno-acoes"><button type="button" data-a="link">Copiar link</button><a data-a="linkedin" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.href)}">Compartilhar no LinkedIn</a><button type="button" data-a="pdf">Salvar em PDF</button><button type="button" data-a="imagem">Baixar imagem</button></div></div></article>`
   document.title = `${a.nome} — Melhores do Ano ${ano}`
   const botao = (nome) => $('out').querySelector(`[data-a="${nome}"]`)

@@ -1,6 +1,6 @@
 import { sb } from './supabase.js'
 import { $, toast } from './util.js'
-import { CURSOS, VAGAS, MENSAGEM_PADRAO, COORDENACAO_PADRAO } from './melhores.js'
+import { CURSOS, VAGAS, ORDEM_VAGAS, MENSAGEM_PADRAO, COORDENACAO_PADRAO } from './melhores.js'
 
 const EMAIL_ADMIN = 'ds.clube00@gmail.com'
 const TIPOS_IMAGEM = 'image/jpeg,image/png,image/webp,image/gif'
@@ -212,15 +212,16 @@ function criarCard(cfg, dados = {}, aberto = true) {
 
 function camposMelhores() {
   const texto = (f, rotulo, extra = '') => `<label><span class="lbl">${rotulo}</span><input data-f="${f}" type="text" ${extra}></label>`
-  const alunos = VAGAS.map((vaga, i) => `<fieldset class="melhores-cat" data-aluno-vaga="${i}"><legend>${esc(vaga.titulo)}${i < 4 ? ` <em>Aluno ${i + 1}</em>` : ''}</legend><p class="hint">${esc(vaga.dica)}</p>
+  const alunos = ORDEM_VAGAS.map((i, posicao) => { const vaga = VAGAS[i]; return `<fieldset class="melhores-cat" data-aluno-vaga="${i}"><legend>${esc(vaga.titulo)}${i !== 4 ? ` <em>Aluno ${posicao + 1}</em>` : ''}</legend><p class="hint">${esc(vaga.dica)}</p>
     <div class="admin-image"><span class="lbl">Foto do aluno</span><div class="img-pick"><label class="btn cinza file-pick">Anexar foto<input data-image-file type="file" accept="${TIPOS_IMAGEM}" hidden></label><span class="or">ou</span><input data-f="imagem" type="url" placeholder="Cole o link da foto (https://…)" aria-label="Link da foto"></div><div class="image-preview" aria-live="polite"></div></div>
     <div class="melhores-grid">${texto('nome', 'Nome completo', 'maxlength="120"')}${texto('curso', 'Curso', 'maxlength="120" list="mda-cursos"')}${texto('turma', 'Turma (opcional)', 'maxlength="20" placeholder="2026.1"')}</div>
     ${texto('frase', 'Frase de destaque', 'maxlength="160"')}
-    <label><span class="lbl">Trajetória (página aberta pelo “Ler mais”)</span><textarea data-f="trajetoria" rows="6" placeholder="Como chegou ao curso técnico e como foi a experiência. Deixe uma linha em branco entre os parágrafos."></textarea></label></fieldset>`).join('')
+    <label><span class="lbl">Trajetória (página aberta pelo “Ler mais”)</span><textarea data-f="trajetoria" rows="6" placeholder="Como chegou ao curso técnico e como foi a experiência. Deixe uma linha em branco entre os parágrafos."></textarea></label></fieldset>` }).join('')
   return `<div class="fields">${campo(['ativo', 'Exibir “Os Melhores do Ano” no jornal desta edição?', 'toggle', '', ['Não exibir (seção oculta ao público)', 'Sim, exibir esta seção ao público']])}</div><label><span class="lbl">Mensagem de parabéns (abaixo do subtítulo)</span><textarea data-f="mensagem" rows="4">${esc(MENSAGEM_PADRAO)}</textarea></label><label><span class="lbl">Agradecimento da coordenação (página de cada aluno)</span><textarea data-f="coordenacao" rows="4">${esc(COORDENACAO_PADRAO)}</textarea></label><datalist id="mda-cursos">${CURSOS.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>${alunos}`
 }
 
-const vagasAdmin = () => [...$('fmelhores').querySelectorAll('[data-aluno-vaga]')]
+// Devolve os campos na ordem dos dados (posição salva), não na ordem da tela
+const vagasAdmin = () => [...$('fmelhores').querySelectorAll('[data-aluno-vaga]')].sort((a, b) => a.dataset.alunoVaga - b.dataset.alunoVaga)
 
 function preencherMelhores(dados = {}) {
   $('fmelhores').querySelector('[data-f="ativo"]').value = dados.ativo === 'sim' ? 'sim' : 'nao'
@@ -342,7 +343,7 @@ function painel(root) {
       <section class="admin-section principal-editor" id="sec-principal">${heading('principal', 'Matéria principal', 'O destaque da capa do jornal.')}<div id="fp" class="admin-item plain"><div class="fields">${PRINCIPAL.map(campo).join('')}</div></div></section>
       ${ORDEM_LISTAS.map((key) => `<section class="admin-section" id="sec-${key}" data-l="${key}">${heading(key, LISTAS[key].titulo, LISTAS[key].desc, '<div class="section-heading-actions"><button type="button" class="btn ghost remove-section">Excluir seção</button></div>')}<div class="rows"></div><button type="button" class="adm-add add">＋ ${esc(LISTAS[key].add)}</button></section>`).join('')}
       <section class="admin-section special-editor" id="sec-especial">${heading('especial', 'Especial de fim de ano', 'Escolha em qual edição o especial aparece. Opcionalmente, cole uma URL ou anexe uma imagem.')}<div id="fspecial" class="admin-item plain"><div class="fields">${ESPECIAL.map(campo).join('')}</div></div></section>
-      <section class="admin-section melhores-editor" id="sec-melhores">${heading('melhores', 'Os Melhores do Ano', 'Homenagem aos alunos que mais se destacaram. A seção só aparece ao público quando estiver ativada abaixo; são 4 alunos Top One SAEP e 1 destaque em competições e hackathons.')}<div id="fmelhores" class="admin-item plain">${camposMelhores()}</div></section>
+      <section class="admin-section melhores-editor" id="sec-melhores">${heading('melhores', 'Os Melhores do Ano', 'Homenagem aos alunos que mais se destacaram. A seção só aparece ao público quando estiver ativada abaixo; são 5 alunos Top One SAEP e 1 destaque em competições e hackathons.')}<div id="fmelhores" class="admin-item plain">${camposMelhores()}</div></section>
       <section class="admin-section section-order-editor" id="sec-ordem">${heading('ordem', 'Ordem das seções no jornal', 'Use as setas para escolher a sequência das seções do jornal, incluindo a notícia principal.')}<div id="section-order-list" class="section-order-list"></div></section>
       <section class="admin-section year-messages-admin" id="sec-mensagens">${heading('mensagens', 'Mensagens do especial de fim de ano', 'As mensagens são anônimas e só aparecem no jornal depois da aprovação.')}<div id="year-messages-admin-list" class="year-messages-admin-list"><p class="admin-empty">Carregando mensagens…</p></div></section>
     </div>

@@ -1,7 +1,7 @@
 import { $, esc, paras, foto, dm, longDate, richText, img } from './util.js'
 import { initTechCarousel } from './carousel.js'
 import { secaoEspecial, initEspecial } from './especial.js'
-import { VAGAS, MENSAGEM_PADRAO } from './melhores.js'
+import { VAGAS, ORDEM_VAGAS, MENSAGEM_PADRAO } from './melhores.js'
 
 const TC_SETA_ESQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
 const TC_SETA_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
@@ -23,7 +23,8 @@ const linkMais = (e, artigo) => {
 function melhoresDoAno(e, cfg) {
   const ano = String(e.publicada_em || '').slice(0, 4) || new Date().getFullYear()
   const mensagem = cfg?.mensagem ?? MENSAGEM_PADRAO
-  const cards = VAGAS.map((vaga, i) => {
+  const cards = ORDEM_VAGAS.map((i) => {
+    const vaga = VAGAS[i]
     const a = cfg?.alunos?.[i] || {}
     const nome = a.nome || 'Nome do aluno'
     const retrato = img(a.imagem, '', `Foto de ${nome}`) || '<span class="mda-sem-foto" role="img" aria-label="Foto ainda não enviada"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3 23c0-5.500 4-8.500 9-8.500s9 3 9 8.500z"/></svg></span>'
