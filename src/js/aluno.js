@@ -1,4 +1,4 @@
-// Página individual do aluno homenageado: ?edicao=<id>&aluno=<0 a 5>
+// Página individual do aluno homenageado: ?edicao=<id>&aluno=<0 a 6>
 import { $, esc, paras, img, longDate, toast } from './util.js'
 import { VAGAS, COORDENACAO_PADRAO } from './melhores.js'
 
